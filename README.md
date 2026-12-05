@@ -142,3 +142,15 @@ using separate configurations. It records source/configuration hashes and
 results under `.logs/security/extended-safety/`. A larger interval is an
 additional proof obligation, not a result established by editing a config.
 See [verification/README.md](verification/README.md) for the procedure.
+
+## Automated software verification
+
+The [Build and Verify workflow](.github/workflows/ci.yml) runs compilation,
+plain constant-time checking, the original and extended QEMU suites, reference
+model tests, and both safety ranges. It uses pinned action commit IDs and the
+pinned course Nix environment, with logs and reports collected as artifacts.
+See [docs/ci.md](docs/ci.md) for permissions, reproduction, and failure handling.
+
+Check the [Actions page](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml)
+for the actual result. Adding a workflow does not establish that it has passed.
+Hardware tests and timing remain separate; this workflow never flashes a board.

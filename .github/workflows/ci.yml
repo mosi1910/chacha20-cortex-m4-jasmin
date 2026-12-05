@@ -1,0 +1,137 @@
+name: Build and Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verification:
+    name: Compile, test, and check safety
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Record source identity
+        run: |
+          mkdir -p .logs/ci
+          git rev-parse HEAD > .logs/ci/commit.txt
+          sha256sum src/chacha20.jazz > .logs/ci/source.sha256
+          cp toolchain.json .logs/ci/toolchain.json
+
+      - name: Install host reference
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openssl
+          openssl version | tee .logs/ci/openssl-version.txt
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          github_access_token: ${{ github.token }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            max-jobs = 2
+            cores = 2
+
+      - name: Prepare pinned course dependencies
+        run: |
+          make setup 2>&1 | tee .logs/ci/setup.txt
+
+      - name: Realize the pinned toolchain
+        run: |
+          nix --version | tee .logs/ci/nix-version.txt
+          nix develop ./.course/ecsw-assignments-public --command true 2>&1 | tee .logs/ci/toolchain-setup.txt
+
+      - name: Compile Jasmin for Cortex-M4
+        run: |
+          nix develop ./.course/ecsw-assignments-public --command bash -euo pipefail -c \
+            'make compile 2>&1 | tee .logs/ci/compile.txt'
+
+      - name: Check plain constant time
+        run: |
+          nix develop ./.course/ecsw-assignments-public --command bash -euo pipefail -c \
+            'make check-ct 2>&1 | tee .logs/ci/constant-time.txt'
+
+      - name: Test the course Python reference model
+        run: |
+          nix develop ./.course/ecsw-assignments-public --command bash -euo pipefail -c \
+            'make test-reference 2>&1 | tee .logs/ci/reference.txt'
+
+      - name: Run the course QEMU correctness suite
+        run: |
+          nix develop ./.course/ecsw-assignments-public --command bash -euo pipefail -c \
+            'make test-qemu 2>&1 | tee .logs/ci/qemu.txt'
+
+      - name: Run 708 extended differential cases under QEMU
+        run: |
+          nix develop ./.course/ecsw-assignments-public --command bash -euo pipefail -c \
+            'make test-extended-qemu 2>&1 | tee .logs/ci/extended-qemu.txt'
+
+      - name: Check original safety configurations, lengths 1-256
+        run: |
+          nix develop ./.course/ecsw-assignments-public --command bash -euo pipefail -c \
+            'make check-safety 2>&1 | tee .logs/ci/original-safety.txt'
+
+      - name: Check extended safety configurations, lengths 0-1025
+        run: |
+          nix develop ./.course/ecsw-assignments-public --command bash -euo pipefail -c \
+            'make check-safety-extended 2>&1 | tee .logs/ci/extended-safety.txt'
+
+      - name: Collect verification evidence
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import os
+          import shutil
+
+          destination = Path("ci-artifacts")
+          destination.mkdir(exist_ok=True)
+          paths = (
+              (".logs/ci", "logs"),
+              (".logs/extended/report.json", "extended-correctness-report.json"),
+              (".logs/security/extended-safety", "extended-safety"),
+              (".build/chacha20.s", "chacha20.s"),
+              (".build/extended/chacha20_extended.elf", "chacha20_extended.elf"),
+              (".course/ecsw-assignments-public/assignment1-chacha20/build/chacha20.elf", "chacha20-course.elf"),
+          )
+          for source_name, target_name in paths:
+              source, target = Path(source_name), destination / target_name
+              if source.is_dir():
+                  shutil.copytree(source, target, dirs_exist_ok=True)
+              elif source.is_file():
+                  shutil.copy2(source, target)
+          keys = ("GITHUB_REPOSITORY", "GITHUB_SHA", "GITHUB_RUN_ID",
+                  "GITHUB_RUN_ATTEMPT", "GITHUB_EVENT_NAME", "RUNNER_OS", "RUNNER_ARCH")
+          metadata = {key: os.environ.get(key) for key in keys}
+          (destination / "run.json").write_text(json.dumps(metadata, indent=2) + "\n")
+          PY
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

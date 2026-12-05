@@ -9,3 +9,4 @@ __pycache__/
 *.hex
 *.map
 .DS_Store
+ci-artifacts/
