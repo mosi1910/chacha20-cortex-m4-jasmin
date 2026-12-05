@@ -1,5 +1,7 @@
 # ChaCha20 IETF in Jasmin for ARM Cortex-M4
 
+[![Build and Verify](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml/badge.svg)](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml)
+
 A constant-time ChaCha20 IETF keystream implementation in Jasmin, developed
 and benchmarked on an STM32F407G-DISC1. The project explores how register
 allocation, ARM shifted operands, and memory traffic affect cryptographic
