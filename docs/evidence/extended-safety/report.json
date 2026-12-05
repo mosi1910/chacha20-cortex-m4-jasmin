@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "timestamp_utc": "2026-12-05T18:49:44.679569+00:00",
+  "length_range": {
+    "min": 0,
+    "max": 1025
+  },
+  "results": [
+    {
+      "function": "crypto_stream_chacha20_ietf",
+      "configuration": "verification/configs/crypto_stream_0_1025.json",
+      "config_sha256": "015c6eeff67b7573dea8d98e4217156adee9f29f6b993f4eb70ca0468d1dc03c",
+      "status": "passed",
+      "returncode": 0,
+      "log": "crypto_stream_chacha20_ietf.txt"
+    },
+    {
+      "function": "test_chacha20_encrypt_bytes",
+      "configuration": "verification/configs/encrypt_bytes_0_1025.json",
+      "config_sha256": "98f296dbd867b49436954f1f815164368731d0b2cef93c09a80f2929ac797e85",
+      "status": "passed",
+      "returncode": 0,
+      "log": "test_chacha20_encrypt_bytes.txt"
+    }
+  ],
+  "source_sha256": "d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84",
+  "runner_sha256": "eebaa92938fe1ce08cc027b1c31ea226f98e3d7477e825f80a493af25004e8b1",
+  "repository_commit": "75439d8b17d7f8cf22e97b7578204f00de0ac3c0",
+  "compiler_executable": "/nix/store/h38vng3m0k1gzp7cs0m1ic68aq9hpmw9-jasmin/bin/jasminc"
+}

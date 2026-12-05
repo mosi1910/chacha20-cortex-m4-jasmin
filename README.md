@@ -132,3 +132,13 @@ alignments 0–3, guard bytes, input integrity, and component counter updates.
 Run `make test-extended-qemu` in the pinned environment. The default suite has
 708 cases. All 708 cases passed against the compiled ARM implementation under QEMU.
 See `docs/verification.md` and `docs/evidence/extended/`.
+
+## Security model and wider safety checks
+
+See [docs/security.md](docs/security.md) for secret/public data, caller
+preconditions, nonce/counter limits, and the scope of the verification claims.
+`make check-safety-extended` attempts both entry points over lengths 0–1025
+using separate configurations. It records source/configuration hashes and
+results under `.logs/security/extended-safety/`. A larger interval is an
+additional proof obligation, not a result established by editing a config.
+See [verification/README.md](verification/README.md) for the procedure.

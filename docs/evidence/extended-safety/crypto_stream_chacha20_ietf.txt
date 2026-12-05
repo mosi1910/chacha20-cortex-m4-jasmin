@@ -1,0 +1,28 @@
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: <checkout>/verification/configs/crypto_stream_0_1025.json
+"<checkout>/src/chacha20.jazz", line 1233 (61-68)
+warning: unused variable msg_ptr.279
+Checker configuration parameters:
+{ "input_range": { "ct_len": { "min": "0", "max": "1025" } } }
+
+Analyzing function crypto_stream_chacha20_ietf
+Warnings:
+  Input variable [ct_len] assumed to be initially in [0; 1025]
+
+
+
+
+*** No Safety Violation
+
+Memory ranges:
+  mem_ct_ptr: [0; 1025]
+  mem_nonce_ptr: [0; 0]
+  mem_sk_ptr: [0; 0]
+  mem_ct_len: [0; 0]
+
+* Rel:
+{mem_ct_ptr ≥ 0, inv_ct_ptr ≥ 0, inv_ct_len ≥ mem_ct_ptr, inv_ct_len ≤ 1025, inv_ct_ptr ≤ 4294967295, mem_nonce_ptr = 0, mem_ct_len = 0, mem_sk_ptr = 0}
+mem_ct_len ∊ [0; 0]
+mem_ct_ptr ∊ [0; 1025]
+mem_nonce_ptr ∊ [0; 0]
+mem_sk_ptr ∊ [0; 0]

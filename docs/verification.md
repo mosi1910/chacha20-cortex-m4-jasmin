@@ -81,3 +81,11 @@ Outputs were compared with the required OpenSSL reference.
 This is functional correctness evidence, not an extension of the formal
 memory-safety proof or a new physical-board timing measurement.
 The log and detailed report are under `docs/evidence/extended/`.
+
+## Extended safety validation — 2026-12-05
+
+Both entry points passed safety analysis for public lengths 0–1025, each with exit status zero and an explicit No Safety Violation result.
+
+The Jasmin implementation and original course configurations were unchanged. This extends the established length range under the documented checker assumptions and caller preconditions; it is not an unrestricted memory-safety or physical side-channel claim.
+
+Logs and input hashes are under `docs/evidence/extended-safety/`.

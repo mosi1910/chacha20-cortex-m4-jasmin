@@ -1,0 +1,28 @@
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: <checkout>/verification/configs/encrypt_bytes_0_1025.json
+"<checkout>/src/chacha20.jazz", line 1233 (61-68)
+warning: unused variable msg_ptr.279
+Checker configuration parameters:
+{ "input_range": { "msg_len": { "min": "0", "max": "1025" } } }
+
+Analyzing function test_chacha20_encrypt_bytes
+Warnings:
+  Input variable [msg_len] assumed to be initially in [0; 1025]
+
+
+
+
+*** No Safety Violation
+
+Memory ranges:
+  mem_state_ptr: [0; 0]
+  mem_msg_ptr: [0; 0]
+  mem_ct_ptr: [0; 1025]
+  mem_msg_len: [0; 0]
+
+* Rel:
+{inv_ct_ptr ≥ 0, inv_msg_ptr ≥ 0, mem_ct_ptr ≥ 0, inv_msg_len ≥ mem_ct_ptr, inv_msg_ptr ≤ 4294967295, inv_msg_len ≤ 1025, inv_ct_ptr ≤ 4294967295, mem_msg_len = 0, mem_msg_ptr = 0, mem_state_ptr = 0}
+mem_ct_ptr ∊ [0; 1025]
+mem_msg_len ∊ [0; 0]
+mem_msg_ptr ∊ [0; 0]
+mem_state_ptr ∊ [0; 0]

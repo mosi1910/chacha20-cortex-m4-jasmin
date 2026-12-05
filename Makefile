@@ -61,3 +61,10 @@ test-extended-qemu: prepare-validation
 	@$(MAKE) -C tests/firmware PLATFORM=qemu JASMINC="$(JASMINC)" all
 	@$(PYTHON) tests/test_extended.py --report .logs/extended/report.json
 # END Step 4 extended correctness
+
+# BEGIN Step 5 extended safety
+.PHONY: check-safety-extended
+
+check-safety-extended:
+	@$(PYTHON) tools/check_safety_extended.py --jasminc "$(JASMINC)"
+# END Step 5 extended safety
