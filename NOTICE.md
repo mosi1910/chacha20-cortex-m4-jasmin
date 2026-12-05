@@ -12,9 +12,3 @@ This standalone repository includes the template-derived implementation and
 project-specific documentation and tooling. It fetches the original harness
 as a separate, ignored dependency instead of copying the entire course or
 including unrelated assignments.
-
-No top-level license file was found in the supplied upstream snapshot. This
-draft does not assign a blanket redistribution license to template-derived
-code or third-party materials. Dependency files retain their own ownership
-and any applicable licenses. Publication permission for course solutions is
-not established by the supplied README.
