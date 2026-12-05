@@ -1,0 +1,1392 @@
+// ChaCha20 Implementation Template
+// Complete the TODOs below to implement ChaCha20
+
+// Performs: a += b; d ^= a; d <<<= 16
+//           c += d; b ^= c; b <<<= 12
+//           a += b; d ^= a; d <<<= 8
+//           c += d; b ^= c; b <<<= 7
+inline fn quarterround(reg u32 a, reg u32 b, reg u32 c, reg u32 d)
+    -> reg u32, reg u32, reg u32, reg u32 {
+    a += b;
+    d ^= a;
+    c = c + (d >>r 16);
+    b ^= c;
+    a = a + (b >>r 20);
+    d = a ^ (d >>r 16);
+    c = c + (d >>r 24);
+    b = c ^ (b >>r 20);
+    d = d >>r 24;
+    b = b >>r 25;
+
+    return a, b, c, d;
+}
+
+// Column round: applies quarterround to all 4 columns
+// Column 0: (0, 4, 8, 12)
+// Column 1: (1, 5, 9, 13)
+// Column 2: (2, 6, 10, 14)
+// Column 3: (3, 7, 11, 15)
+inline fn column_round(reg ptr u32[16] pstate) -> reg ptr u32[16] {
+    reg u32 a b c d;
+
+    a = pstate[0];
+    b = pstate[4];
+    c = pstate[8];
+    d = pstate[12];
+    a, b, c, d = quarterround(a, b, c, d);
+    pstate[0] = a;
+    pstate[4] = b;
+    pstate[8] = c;
+    pstate[12] = d;
+
+    a = pstate[1];
+    b = pstate[5];
+    c = pstate[9];
+    d = pstate[13];
+    a, b, c, d = quarterround(a, b, c, d);
+    pstate[1] = a;
+    pstate[5] = b;
+    pstate[9] = c;
+    pstate[13] = d;
+
+    a = pstate[2];
+    b = pstate[6];
+    c = pstate[10];
+    d = pstate[14];
+    a, b, c, d = quarterround(a, b, c, d);
+    pstate[2] = a;
+    pstate[6] = b;
+    pstate[10] = c;
+    pstate[14] = d;
+
+    a = pstate[3];
+    b = pstate[7];
+    c = pstate[11];
+    d = pstate[15];
+    a, b, c, d = quarterround(a, b, c, d);
+    pstate[3] = a;
+    pstate[7] = b;
+    pstate[11] = c;
+    pstate[15] = d;
+
+    return pstate;
+}
+
+// Diagonal round: applies quarterround to all 4 diagonals
+// Diagonal 0: (0, 5, 10, 15)
+// Diagonal 1: (1, 6, 11, 12)
+// Diagonal 2: (2, 7, 8, 13)
+// Diagonal 3: (3, 4, 9, 14)
+inline fn diagonal_round(reg ptr u32[16] pstate) -> reg ptr u32[16] {
+    reg u32 a b c d;
+
+    a = pstate[0];
+    b = pstate[5];
+    c = pstate[10];
+    d = pstate[15];
+    a, b, c, d = quarterround(a, b, c, d);
+    pstate[0] = a;
+    pstate[5] = b;
+    pstate[10] = c;
+    pstate[15] = d;
+
+    a = pstate[1];
+    b = pstate[6];
+    c = pstate[11];
+    d = pstate[12];
+    a, b, c, d = quarterround(a, b, c, d);
+    pstate[1] = a;
+    pstate[6] = b;
+    pstate[11] = c;
+    pstate[12] = d;
+
+    a = pstate[2];
+    b = pstate[7];
+    c = pstate[8];
+    d = pstate[13];
+    a, b, c, d = quarterround(a, b, c, d);
+    pstate[2] = a;
+    pstate[7] = b;
+    pstate[8] = c;
+    pstate[13] = d;
+
+    a = pstate[3];
+    b = pstate[4];
+    c = pstate[9];
+    d = pstate[14];
+    a, b, c, d = quarterround(a, b, c, d);
+    pstate[3] = a;
+    pstate[4] = b;
+    pstate[9] = c;
+    pstate[14] = d;
+
+    return pstate;
+}
+
+// Twenty rounds with words 0-3 cached in registers throughout the loop.
+inline fn chacha20_rounds(reg ptr u32[16] pstate) -> reg ptr u32[16] {
+    reg u32 a0 a1 a2 a3 b c d round;
+
+    a0 = pstate[0];
+    a1 = pstate[1];
+    a2 = pstate[2];
+    a3 = pstate[3];
+
+    round = 0;
+    while (round < 10) {
+        // Column round.
+        b = pstate[4];
+        c = pstate[8];
+        d = pstate[12];
+        a0, b, c, d = quarterround(a0, b, c, d);
+        pstate[4] = b;
+        pstate[8] = c;
+        pstate[12] = d;
+
+        b = pstate[5];
+        c = pstate[9];
+        d = pstate[13];
+        a1, b, c, d = quarterround(a1, b, c, d);
+        pstate[5] = b;
+        pstate[9] = c;
+        pstate[13] = d;
+
+        b = pstate[6];
+        c = pstate[10];
+        d = pstate[14];
+        a2, b, c, d = quarterround(a2, b, c, d);
+        pstate[6] = b;
+        pstate[10] = c;
+        pstate[14] = d;
+
+        b = pstate[7];
+        c = pstate[11];
+        d = pstate[15];
+        a3, b, c, d = quarterround(a3, b, c, d);
+        pstate[7] = b;
+        pstate[11] = c;
+        pstate[15] = d;
+
+        // Diagonal round.
+        b = pstate[5];
+        c = pstate[10];
+        d = pstate[15];
+        a0, b, c, d = quarterround(a0, b, c, d);
+        pstate[5] = b;
+        pstate[10] = c;
+        pstate[15] = d;
+
+        b = pstate[6];
+        c = pstate[11];
+        d = pstate[12];
+        a1, b, c, d = quarterround(a1, b, c, d);
+        pstate[6] = b;
+        pstate[11] = c;
+        pstate[12] = d;
+
+        b = pstate[7];
+        c = pstate[8];
+        d = pstate[13];
+        a2, b, c, d = quarterround(a2, b, c, d);
+        pstate[7] = b;
+        pstate[8] = c;
+        pstate[13] = d;
+
+        b = pstate[4];
+        c = pstate[9];
+        d = pstate[14];
+        a3, b, c, d = quarterround(a3, b, c, d);
+        pstate[4] = b;
+        pstate[9] = c;
+        pstate[14] = d;
+
+        round += 1;
+    }
+
+    pstate[0] = a0;
+    pstate[1] = a1;
+    pstate[2] = a2;
+    pstate[3] = a3;
+    return pstate;
+}
+
+// void chacha20_block(const uint32_t input[16], uint32_t output[16])
+fn chacha20_block(reg ptr u8[64] output_ptr, reg ptr u32[16] input_ptr) -> reg ptr u8[64]{
+    stack u32[16] work;
+    reg ptr u32[16] pwork;
+    reg u32 t u;
+
+    pwork = work;
+
+    // Fixed indices make initialization of all working words explicit.
+    t = input_ptr[0];
+    pwork[0] = t;
+    t = input_ptr[1];
+    pwork[1] = t;
+    t = input_ptr[2];
+    pwork[2] = t;
+    t = input_ptr[3];
+    pwork[3] = t;
+    t = input_ptr[4];
+    pwork[4] = t;
+    t = input_ptr[5];
+    pwork[5] = t;
+    t = input_ptr[6];
+    pwork[6] = t;
+    t = input_ptr[7];
+    pwork[7] = t;
+    t = input_ptr[8];
+    pwork[8] = t;
+    t = input_ptr[9];
+    pwork[9] = t;
+    t = input_ptr[10];
+    pwork[10] = t;
+    t = input_ptr[11];
+    pwork[11] = t;
+    t = input_ptr[12];
+    pwork[12] = t;
+    t = input_ptr[13];
+    pwork[13] = t;
+    t = input_ptr[14];
+    pwork[14] = t;
+    t = input_ptr[15];
+    pwork[15] = t;
+
+    pwork = chacha20_rounds(pwork);
+
+    // Fixed byte indices make initialization and bounds explicit.
+    t = pwork[0];
+    u = input_ptr[0];
+    t += u;
+    output_ptr[0] = (8u)t;
+    t >>= 8;
+    output_ptr[1] = (8u)t;
+    t >>= 8;
+    output_ptr[2] = (8u)t;
+    t >>= 8;
+    output_ptr[3] = (8u)t;
+
+    t = pwork[1];
+    u = input_ptr[1];
+    t += u;
+    output_ptr[4] = (8u)t;
+    t >>= 8;
+    output_ptr[5] = (8u)t;
+    t >>= 8;
+    output_ptr[6] = (8u)t;
+    t >>= 8;
+    output_ptr[7] = (8u)t;
+
+    t = pwork[2];
+    u = input_ptr[2];
+    t += u;
+    output_ptr[8] = (8u)t;
+    t >>= 8;
+    output_ptr[9] = (8u)t;
+    t >>= 8;
+    output_ptr[10] = (8u)t;
+    t >>= 8;
+    output_ptr[11] = (8u)t;
+
+    t = pwork[3];
+    u = input_ptr[3];
+    t += u;
+    output_ptr[12] = (8u)t;
+    t >>= 8;
+    output_ptr[13] = (8u)t;
+    t >>= 8;
+    output_ptr[14] = (8u)t;
+    t >>= 8;
+    output_ptr[15] = (8u)t;
+
+    t = pwork[4];
+    u = input_ptr[4];
+    t += u;
+    output_ptr[16] = (8u)t;
+    t >>= 8;
+    output_ptr[17] = (8u)t;
+    t >>= 8;
+    output_ptr[18] = (8u)t;
+    t >>= 8;
+    output_ptr[19] = (8u)t;
+
+    t = pwork[5];
+    u = input_ptr[5];
+    t += u;
+    output_ptr[20] = (8u)t;
+    t >>= 8;
+    output_ptr[21] = (8u)t;
+    t >>= 8;
+    output_ptr[22] = (8u)t;
+    t >>= 8;
+    output_ptr[23] = (8u)t;
+
+    t = pwork[6];
+    u = input_ptr[6];
+    t += u;
+    output_ptr[24] = (8u)t;
+    t >>= 8;
+    output_ptr[25] = (8u)t;
+    t >>= 8;
+    output_ptr[26] = (8u)t;
+    t >>= 8;
+    output_ptr[27] = (8u)t;
+
+    t = pwork[7];
+    u = input_ptr[7];
+    t += u;
+    output_ptr[28] = (8u)t;
+    t >>= 8;
+    output_ptr[29] = (8u)t;
+    t >>= 8;
+    output_ptr[30] = (8u)t;
+    t >>= 8;
+    output_ptr[31] = (8u)t;
+
+    t = pwork[8];
+    u = input_ptr[8];
+    t += u;
+    output_ptr[32] = (8u)t;
+    t >>= 8;
+    output_ptr[33] = (8u)t;
+    t >>= 8;
+    output_ptr[34] = (8u)t;
+    t >>= 8;
+    output_ptr[35] = (8u)t;
+
+    t = pwork[9];
+    u = input_ptr[9];
+    t += u;
+    output_ptr[36] = (8u)t;
+    t >>= 8;
+    output_ptr[37] = (8u)t;
+    t >>= 8;
+    output_ptr[38] = (8u)t;
+    t >>= 8;
+    output_ptr[39] = (8u)t;
+
+    t = pwork[10];
+    u = input_ptr[10];
+    t += u;
+    output_ptr[40] = (8u)t;
+    t >>= 8;
+    output_ptr[41] = (8u)t;
+    t >>= 8;
+    output_ptr[42] = (8u)t;
+    t >>= 8;
+    output_ptr[43] = (8u)t;
+
+    t = pwork[11];
+    u = input_ptr[11];
+    t += u;
+    output_ptr[44] = (8u)t;
+    t >>= 8;
+    output_ptr[45] = (8u)t;
+    t >>= 8;
+    output_ptr[46] = (8u)t;
+    t >>= 8;
+    output_ptr[47] = (8u)t;
+
+    t = pwork[12];
+    u = input_ptr[12];
+    t += u;
+    output_ptr[48] = (8u)t;
+    t >>= 8;
+    output_ptr[49] = (8u)t;
+    t >>= 8;
+    output_ptr[50] = (8u)t;
+    t >>= 8;
+    output_ptr[51] = (8u)t;
+
+    t = pwork[13];
+    u = input_ptr[13];
+    t += u;
+    output_ptr[52] = (8u)t;
+    t >>= 8;
+    output_ptr[53] = (8u)t;
+    t >>= 8;
+    output_ptr[54] = (8u)t;
+    t >>= 8;
+    output_ptr[55] = (8u)t;
+
+    t = pwork[14];
+    u = input_ptr[14];
+    t += u;
+    output_ptr[56] = (8u)t;
+    t >>= 8;
+    output_ptr[57] = (8u)t;
+    t >>= 8;
+    output_ptr[58] = (8u)t;
+    t >>= 8;
+    output_ptr[59] = (8u)t;
+
+    t = pwork[15];
+    u = input_ptr[15];
+    t += u;
+    output_ptr[60] = (8u)t;
+    t >>= 8;
+    output_ptr[61] = (8u)t;
+    t >>= 8;
+    output_ptr[62] = (8u)t;
+    t >>= 8;
+    output_ptr[63] = (8u)t;
+
+    return output_ptr;
+}
+
+// Store one complete block directly to a four-byte-aligned destination.
+// Return the destination address advanced by 64 bytes.
+fn chacha20_block_words(reg u32 output_ptr, reg ptr u32[16] input_ptr) -> reg u32 {
+    stack u32[8] work;
+    stack u32 saved_output;
+    reg ptr u32[8] pwork;
+    reg u32 a0 a1 a2 a3 b0 b1 b2 b3 c d t u;
+
+    pwork = work;
+    saved_output = output_ptr;
+
+    // State words 0-7 stay in registers from input through feed-forward.
+    a0 = input_ptr[0];
+    a1 = input_ptr[1];
+    a2 = input_ptr[2];
+    a3 = input_ptr[3];
+    b0 = input_ptr[4];
+    b1 = input_ptr[5];
+    b2 = input_ptr[6];
+    b3 = input_ptr[7];
+
+    // Working indices 0-7 represent state words 8-15.
+    t = input_ptr[8];
+    pwork[0] = t;
+    t = input_ptr[9];
+    pwork[1] = t;
+    t = input_ptr[10];
+    pwork[2] = t;
+    t = input_ptr[11];
+    pwork[3] = t;
+    t = input_ptr[12];
+    pwork[4] = t;
+    t = input_ptr[13];
+    pwork[5] = t;
+    t = input_ptr[14];
+    pwork[6] = t;
+    t = input_ptr[15];
+    pwork[7] = t;
+
+    // Double round 1 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 2 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 3 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 4 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 5 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 6 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 7 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 8 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 9 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 10 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    output_ptr = saved_output;
+
+    // Feed-forward and output for the eight register-resident words.
+    u = input_ptr[0];
+    a0 += u;
+    [:u32 output_ptr] = a0;
+    output_ptr += 4;
+
+    u = input_ptr[1];
+    a1 += u;
+    [:u32 output_ptr] = a1;
+    output_ptr += 4;
+
+    u = input_ptr[2];
+    a2 += u;
+    [:u32 output_ptr] = a2;
+    output_ptr += 4;
+
+    u = input_ptr[3];
+    a3 += u;
+    [:u32 output_ptr] = a3;
+    output_ptr += 4;
+
+    u = input_ptr[4];
+    b0 += u;
+    [:u32 output_ptr] = b0;
+    output_ptr += 4;
+
+    u = input_ptr[5];
+    b1 += u;
+    [:u32 output_ptr] = b1;
+    output_ptr += 4;
+
+    u = input_ptr[6];
+    b2 += u;
+    [:u32 output_ptr] = b2;
+    output_ptr += 4;
+
+    u = input_ptr[7];
+    b3 += u;
+    [:u32 output_ptr] = b3;
+    output_ptr += 4;
+
+    // Feed-forward and output for state words 8-15.
+    t = pwork[0];
+    u = input_ptr[8];
+    t += u;
+    [:u32 output_ptr] = t;
+    output_ptr += 4;
+
+    t = pwork[1];
+    u = input_ptr[9];
+    t += u;
+    [:u32 output_ptr] = t;
+    output_ptr += 4;
+
+    t = pwork[2];
+    u = input_ptr[10];
+    t += u;
+    [:u32 output_ptr] = t;
+    output_ptr += 4;
+
+    t = pwork[3];
+    u = input_ptr[11];
+    t += u;
+    [:u32 output_ptr] = t;
+    output_ptr += 4;
+
+    t = pwork[4];
+    u = input_ptr[12];
+    t += u;
+    [:u32 output_ptr] = t;
+    output_ptr += 4;
+
+    t = pwork[5];
+    u = input_ptr[13];
+    t += u;
+    [:u32 output_ptr] = t;
+    output_ptr += 4;
+
+    t = pwork[6];
+    u = input_ptr[14];
+    t += u;
+    [:u32 output_ptr] = t;
+    output_ptr += 4;
+
+    t = pwork[7];
+    u = input_ptr[15];
+    t += u;
+    [:u32 output_ptr] = t;
+    output_ptr += 4;
+
+    return output_ptr;
+}
+
+fn chacha20_keysetup(reg ptr u32[16] state_ptr, reg ptr u8[32] sk_ptr) -> reg ptr u32[16]{
+    reg u32 t b;
+
+    // Little-endian words of "expand 32-byte k".
+    t = 0x61707865;
+    state_ptr[0] = t;
+    t = 0x3320646e;
+    state_ptr[1] = t;
+    t = 0x79622d32;
+    state_ptr[2] = t;
+    t = 0x6b206574;
+    state_ptr[3] = t;
+
+    // Fixed indices make initialization of state words 4-11 explicit.
+    t = (32u)sk_ptr[0];
+    b = (32u)sk_ptr[1];
+    b <<= 8;
+    t |= b;
+    b = (32u)sk_ptr[2];
+    b <<= 16;
+    t |= b;
+    b = (32u)sk_ptr[3];
+    b <<= 24;
+    t |= b;
+    state_ptr[4] = t;
+
+    t = (32u)sk_ptr[4];
+    b = (32u)sk_ptr[5];
+    b <<= 8;
+    t |= b;
+    b = (32u)sk_ptr[6];
+    b <<= 16;
+    t |= b;
+    b = (32u)sk_ptr[7];
+    b <<= 24;
+    t |= b;
+    state_ptr[5] = t;
+
+    t = (32u)sk_ptr[8];
+    b = (32u)sk_ptr[9];
+    b <<= 8;
+    t |= b;
+    b = (32u)sk_ptr[10];
+    b <<= 16;
+    t |= b;
+    b = (32u)sk_ptr[11];
+    b <<= 24;
+    t |= b;
+    state_ptr[6] = t;
+
+    t = (32u)sk_ptr[12];
+    b = (32u)sk_ptr[13];
+    b <<= 8;
+    t |= b;
+    b = (32u)sk_ptr[14];
+    b <<= 16;
+    t |= b;
+    b = (32u)sk_ptr[15];
+    b <<= 24;
+    t |= b;
+    state_ptr[7] = t;
+
+    t = (32u)sk_ptr[16];
+    b = (32u)sk_ptr[17];
+    b <<= 8;
+    t |= b;
+    b = (32u)sk_ptr[18];
+    b <<= 16;
+    t |= b;
+    b = (32u)sk_ptr[19];
+    b <<= 24;
+    t |= b;
+    state_ptr[8] = t;
+
+    t = (32u)sk_ptr[20];
+    b = (32u)sk_ptr[21];
+    b <<= 8;
+    t |= b;
+    b = (32u)sk_ptr[22];
+    b <<= 16;
+    t |= b;
+    b = (32u)sk_ptr[23];
+    b <<= 24;
+    t |= b;
+    state_ptr[9] = t;
+
+    t = (32u)sk_ptr[24];
+    b = (32u)sk_ptr[25];
+    b <<= 8;
+    t |= b;
+    b = (32u)sk_ptr[26];
+    b <<= 16;
+    t |= b;
+    b = (32u)sk_ptr[27];
+    b <<= 24;
+    t |= b;
+    state_ptr[10] = t;
+
+    t = (32u)sk_ptr[28];
+    b = (32u)sk_ptr[29];
+    b <<= 8;
+    t |= b;
+    b = (32u)sk_ptr[30];
+    b <<= 16;
+    t |= b;
+    b = (32u)sk_ptr[31];
+    b <<= 24;
+    t |= b;
+    state_ptr[11] = t;
+
+    // Initialize the counter and nonce words to zero.
+    t = 0;
+    state_ptr[12] = t;
+    state_ptr[13] = t;
+    state_ptr[14] = t;
+    state_ptr[15] = t;
+
+    return state_ptr;
+}
+fn chacha20_ietf_ivsetup(reg ptr u32[16] state_ptr, reg ptr u8[12] nonce_ptr) -> reg ptr u32[16]{
+    reg u32 i j t b;
+
+    // Each nonce starts with block counter zero.
+    t = 0;
+    state_ptr[12] = t;
+
+    // Decode three little-endian nonce words into state[13..15].
+    i = 0;
+    while (i < 3) {
+        j = i << 2;
+        t = (32u)nonce_ptr[j];
+        j += 1;
+        b = (32u)nonce_ptr[j];
+        b <<= 8;
+        t |= b;
+        j += 1;
+        b = (32u)nonce_ptr[j];
+        b <<= 16;
+        t |= b;
+        j += 1;
+        b = (32u)nonce_ptr[j];
+        b <<= 24;
+        t |= b;
+
+        j = i + 13;
+        state_ptr[j] = t;
+        i += 1;
+    }
+
+    return state_ptr;
+}
+
+fn chacha20_encrypt_bytes(reg ptr u32[16] state_ptr, reg u32 msg_ptr, reg u32 ct_ptr, reg u32 msg_len) -> reg ptr u32[16]{
+    stack u8[64] block;
+    stack u32 saved_ct;
+    stack u32 saved_len;
+    reg ptr u8[64] pblock;
+    reg u32 take i t alignment;
+
+    // This assignment's interface generates keystream; msg_ptr is unused.
+
+    // Both the address and the length are public.
+    alignment = ct_ptr;
+    alignment &= 3;
+    if (alignment == 0) {
+        while (msg_len >= 64) {
+            // Keep the remaining length off-register during the round core.
+            saved_len = msg_len;
+            ct_ptr = chacha20_block_words(ct_ptr, state_ptr);
+            msg_len = saved_len;
+
+            t = state_ptr[12];
+            t += 1;
+            state_ptr[12] = t;
+            msg_len -= 64;
+        }
+    }
+
+    // Byte fallback for unaligned output and any final partial block.
+    pblock = block;
+    while (msg_len > 0) {
+        // These public values are not inputs to the buffered block helper.
+        saved_ct = ct_ptr;
+        saved_len = msg_len;
+        pblock = chacha20_block(pblock, state_ptr);
+        ct_ptr = saved_ct;
+        msg_len = saved_len;
+
+        // The final block may contribute fewer than 64 output bytes.
+        take = 64;
+        if (msg_len < 64) {
+            take = msg_len;
+        }
+
+        i = 0;
+        while (i < take) {
+            t = (32u)pblock[i];
+            [:u8 ct_ptr] = (8u)t;
+            ct_ptr += 1;
+            i += 1;
+        }
+
+        // Consume the block, including any discarded final bytes.
+        t = state_ptr[12];
+        t += 1;
+        state_ptr[12] = t;
+        msg_len -= take;
+    }
+
+    return state_ptr;
+}
+
+// Export wrapper for quarterround
+// dptr: pointer to 4 consecutive u32 values (a, b, c, d)
+#[ct = "public → ()"]
+export fn test_quarterround(reg u32 dptr) {
+    reg u32 a b c d;
+    a = [dptr + 0];
+    b = [dptr + 4];
+    c = [dptr + 8];
+    d = [dptr + 12];
+    a, b, c, d = quarterround(a, b, c, d);
+    [dptr + 0] = a;
+    [dptr + 4] = b;
+    [dptr + 8] = c;
+    [dptr + 12] = d;
+}
+
+// Export wrapper for column_round
+// state_ptr: pointer to 16-word (64-byte) state array
+#[ct = "secret → secret"]
+export fn test_column_round(reg ptr u32[16] state_ptr) -> reg ptr u32[16] {
+    state_ptr = state_ptr;
+    state_ptr = column_round(state_ptr);
+    return state_ptr;
+}
+
+// Export wrapper for diagonal_round
+// state_ptr: pointer to 16-word (64-byte) state array
+#[ct = "secret → secret"]
+export fn test_diagonal_round(reg ptr u32[16] state_ptr) -> reg ptr u32[16] {
+    state_ptr = state_ptr;
+    state_ptr = diagonal_round(state_ptr);
+    return state_ptr;
+}
+
+// Export wrapper for chacha20_block
+// output_ptr: pointer to 64-byte output buffer
+// input_ptr: pointer to 16-word (64-byte) input state array
+#[ct = "secret × secret → secret"]
+export fn test_chacha20_block(reg ptr u8[64] output_ptr, reg ptr u32[16] input_ptr) -> reg ptr u8[64]{
+    output_ptr = output_ptr;
+    input_ptr = input_ptr;
+    output_ptr = chacha20_block(output_ptr, input_ptr);
+    return output_ptr;
+}
+
+// Export wrapper for chacha20_keysetup
+// state_ptr: pointer to 16-word (64-byte) state array
+// key_ptr: pointer to 32-byte key
+#[ct = "secret × secret → secret"]
+export fn test_chacha20_keysetup(reg ptr u32[16] state_ptr, reg ptr u8[32] key_ptr) -> reg ptr u32[16] {
+    state_ptr = state_ptr;
+    key_ptr = key_ptr;
+    state_ptr = chacha20_keysetup(state_ptr, key_ptr);
+    return state_ptr;
+}
+
+// Export wrapper for chacha20_ietf_ivsetup
+// state_ptr: pointer to 16-word (64-byte) state array
+// nonce_ptr: pointer to 12-byte nonce
+#[ct = "secret × public → secret"]
+export fn test_chacha20_ietf_ivsetup(reg ptr u32[16] state_ptr, reg ptr u8[12] nonce_ptr) -> reg ptr u32[16] {
+    state_ptr = state_ptr;
+    nonce_ptr = nonce_ptr;
+    state_ptr = chacha20_ietf_ivsetup(state_ptr, nonce_ptr);
+    return state_ptr;
+}
+
+// Export wrapper for chacha20_encrypt_bytes
+// state_ptr: pointer to 16-word (64-byte) state array
+// msg_ptr: pointer to message (unused in current implementation)
+// ct_ptr: pointer to output ciphertext/keystream buffer
+// msg_len: length of message in bytes
+#[ct = "secret × public × public × public → secret"]
+export fn test_chacha20_encrypt_bytes(reg ptr u32[16] state_ptr, reg u32 msg_ptr, reg u32 ct_ptr, reg u32 msg_len) -> reg ptr u32[16] {
+    state_ptr = state_ptr;
+    msg_ptr = msg_ptr;
+    ct_ptr = ct_ptr;
+    msg_len = msg_len;
+    state_ptr = chacha20_encrypt_bytes(state_ptr, msg_ptr, ct_ptr, msg_len);
+    return state_ptr;
+}
+
+// Export wrapper for crypto_stream_chacha20_ietf (highest-level API)
+// ct_ptr: pointer to output ciphertext/keystream buffer
+// nonce_ptr: pointer to 12-byte nonce
+// sk_ptr: pointer to 32-byte secret key
+// ct_len: length of output in bytes
+#[ct = "public × public × secret × public → ()"]
+export fn crypto_stream_chacha20_ietf(reg u32 ct_ptr, reg ptr u8[12] nonce_ptr, reg ptr u8[32] sk_ptr, reg u32 ct_len){
+    stack u32[16] state;
+    reg ptr u32[16] pstate;
+    reg u32 msg_ptr;
+
+    pstate = state;
+    pstate = chacha20_keysetup(pstate, sk_ptr);
+    pstate = chacha20_ietf_ivsetup(pstate, nonce_ptr);
+
+    msg_ptr = 0;
+    pstate = chacha20_encrypt_bytes(pstate, msg_ptr, ct_ptr, ct_len);
+}

@@ -1,0 +1,13 @@
+{
+  "course_repository": "https://github.com/cryptojedi/ecsw-assignments-public.git",
+  "course_revision": "c0510a9fed9bfac6976be1baad764edafcba427c",
+  "course_revision_source": "Commit stored in the supplied GitHub source ZIP comment.",
+  "jasmin_version": "2025.06.3",
+  "jasmin_architecture": "arm-m4",
+  "verified_implementation_sha256": "d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84",
+  "upstream_file_sha256": {
+    "assignment1-chacha20/src/main.c": "7e7af5dceeae6bc1c08802e326c854db52cd7d0dda4fd8a6ed28ef6f5f4b9dca",
+    "assignment1-chacha20/tests/test_chacha20.py": "681139b63216960268444497cccfc6e833d0129b81f025cb4b99fe4bcd2d56be",
+    "assignment1-chacha20/tests/test_bench-chacha20.py": "1ed03ca11a1132d0872bcd4cdad1c864bcb4401e85ca023c33961df80223e606"
+  }
+}

@@ -1,0 +1,51 @@
+.DEFAULT_GOAL := help
+.NOTPARALLEL:
+
+PYTHON ?= python3
+JASMINC ?= jasminc
+JASMINCT ?= jasmin-ct
+PLATFORM ?= stm32f4discovery
+SERIAL_PORT ?= /dev/ttyUSB0
+COURSE_DIR := .course/ecsw-assignments-public
+ASSIGNMENT := $(COURSE_DIR)/assignment1-chacha20
+
+.PHONY: help setup prepare-validation prepare-benchmark compile check-ct \
+        test-reference test-qemu check-safety test-board bench-board
+
+help:
+	@echo "make setup          Fetch the pinned course harness and install the source"
+	@echo "make compile        Compile src/chacha20.jazz into .build/chacha20.s"
+	@echo "make check-ct       Run plain jasmin-ct"
+	@echo "make test-reference Check the upstream Python reference model"
+	@echo "make test-qemu      Run compiled implementation tests in QEMU"
+	@echo "make check-safety   Run supplied safety checks (lengths 1-256)"
+	@echo "make test-board     Build, flash, and test the physical board"
+	@echo "make bench-board    Build, flash, and benchmark through 1024 bytes"
+
+setup prepare-validation:
+	@$(PYTHON) tools/prepare_course.py --mode validation
+
+prepare-benchmark:
+	@$(PYTHON) tools/prepare_course.py --mode benchmark
+
+compile:
+	@mkdir -p .build
+	@$(JASMINC) -arch arm-m4 -system linux -o .build/chacha20.s src/chacha20.jazz
+
+check-ct:
+	@$(JASMINCT) --arch=arm-m4 src/chacha20.jazz
+
+test-reference: prepare-validation
+	@$(MAKE) -C $(ASSIGNMENT) test-reference
+
+test-qemu: prepare-validation
+	@$(MAKE) -C $(ASSIGNMENT) JASMINC="$(JASMINC)" test-qemu
+
+check-safety: prepare-validation
+	@$(MAKE) -C $(ASSIGNMENT) JASMINC="$(JASMINC)" check-safety
+
+test-board: prepare-validation
+	@$(MAKE) -C $(ASSIGNMENT) JASMINC="$(JASMINC)" PLATFORM="$(PLATFORM)" SERIAL_PORT="$(SERIAL_PORT)" test-board
+
+bench-board: prepare-benchmark
+	@$(MAKE) -C $(ASSIGNMENT) JASMINC="$(JASMINC)" PLATFORM="$(PLATFORM)" SERIAL_PORT="$(SERIAL_PORT)" bench-board

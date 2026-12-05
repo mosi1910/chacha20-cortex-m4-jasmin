@@ -1,0 +1,6 @@
+operation,bytes_per_call,calls,total_cycles,cycles_per_call
+block,64,100,191254,1912.54
+keystream,64,100,188052,1880.52
+keystream,128,100,341252,3412.52
+keystream,256,100,647652,6476.52
+keystream,1024,100,2486052,24860.52

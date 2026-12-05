@@ -1,0 +1,11 @@
+.course/
+.build/
+.logs/
+__pycache__/
+*.py[cod]
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+.DS_Store
