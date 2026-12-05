@@ -52,3 +52,18 @@ Python syntax checks. Fetching the real pinned checkout and running the entire
 native toolchain through these wrappers remain separate reproduction steps;
 the recorded native successes are not represented as executions of these new
 wrappers. No passing CI badge is asserted.
+
+## Clean-clone validation — 2026-12-05
+
+The standalone repository was cloned into a new directory and its pinned
+environment prepared successfully. The project Makefile targets for compilation,
+plain constant-time checking, reference tests, QEMU correctness tests, and both
+memory-safety checks all completed successfully.
+
+The safety configurations remain restricted to lengths 1–256 bytes.
+This run did not include physical-board tests or new timing measurements.
+It supersedes the earlier statement that the software validation wrappers
+had not been run through the native toolchain.
+
+Logs, the tested repository commit, and the source checksum are preserved
+under `docs/evidence/clean-clone/`.

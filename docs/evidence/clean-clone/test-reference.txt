@@ -1,0 +1,18 @@
+Prepared validation harness at <checkout>/.course/ecsw-assignments-public
+Implementation SHA-256: d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84
+Only the generated dependency checkout was updated.
+make[1]: Entering directory '<checkout>/.course/ecsw-assignments-public/assignment1-chacha20'
+Running reference implementation tests...
+============================= test session starts ==============================
+platform linux -- Python 3.13.7, pytest-8.4.1, pluggy-1.6.0 -- /nix/store/62fdlzq1x1ak2lsxp4ij7ip5k9nia3hc-python3-3.13.7/bin/python3
+cachedir: .pytest_cache
+rootdir: <checkout>/.course/ecsw-assignments-public
+collecting ... collected 4 items
+
+assignment1-chacha20/tests/test_selftest.py::test_quarterround PASSED    [ 25%]
+assignment1-chacha20/tests/test_selftest.py::test_chacha20_block PASSED  [ 50%]
+assignment1-chacha20/tests/test_selftest.py::test_chacha20_encryption PASSED [ 75%]
+assignment1-chacha20/tests/test_selftest.py::test_pycryptodome_compatibility PASSED [100%]
+
+============================== 4 passed in 0.09s ===============================
+make[1]: Leaving directory '<checkout>/.course/ecsw-assignments-public/assignment1-chacha20'
