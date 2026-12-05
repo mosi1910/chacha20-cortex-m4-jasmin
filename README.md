@@ -121,6 +121,5 @@ using the template and infrastructure from
 [cryptojedi/ecsw-assignments-public](https://github.com/cryptojedi/ecsw-assignments-public).
 The supplied course materials identify RFC 8439 as the algorithm specification.
 
-Development involved substantial ChatGPT assistance and additional Claude
-assistance. [AI_USAGE.md](AI_USAGE.md) describes their roles. See
+Development involved minor ChatGPT and Claude assistance. [AI_USAGE.md](AI_USAGE.md) describes their roles. See
 [NOTICE.md](NOTICE.md) for provenance and the current licensing status.
