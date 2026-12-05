@@ -32,6 +32,7 @@ python3 tools/prepare_course.py --mode original
 jasmin-ct --arch=arm-m4 src/chacha20.jazz
 make -C .course/ecsw-assignments-public/assignment1-chacha20 test-qemu
 make -C .course/ecsw-assignments-public/assignment1-chacha20 check-safety
+make -C .course/ecsw-assignments-public/common/libopencm3 TARGETS=stm32/f4
 make -C .course/ecsw-assignments-public/assignment1-chacha20 PLATFORM=stm32f4discovery SERIAL_PORT=/dev/ttyUSB0 test-board
 ```
 
@@ -58,3 +59,18 @@ sha256sum src/chacha20.jazz > .logs/source.sha256
 Review logs for usernames, device identifiers, and local paths before adding
 selected evidence to the public repository. Dependencies, generated firmware,
 and the local log directory are ignored by Git.
+
+## Board dependency preparation
+
+Project `test-board` and `bench-board` targets build libopencm3 before the
+firmware so generated device headers exist before C compilation. Software-only
+CI targets do not acquire this board dependency. `make prepare-board
+PLATFORM=stm32f4discovery` prepares the validation checkout and library without
+flashing or using a connected board. For benchmark mode, run `make
+prepare-benchmark` followed by `make board-library PLATFORM=stm32f4discovery`.
+See [hardware-build.md](hardware-build.md) for the fresh-checkout failure and fix.
+
+The original-harness example above bypasses these wrappers, so it explicitly
+builds the library first. See [the benchmark notes](../benchmarks/README.md) for
+one-flash, ten-run measurements and for regenerating the recorded statistics
+without hardware.

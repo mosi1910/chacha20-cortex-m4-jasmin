@@ -7,8 +7,8 @@ and benchmarked on an STM32F407G-DISC1. The project explores how register
 allocation, ARM shifted operands, and memory traffic affect cryptographic
 software on a small embedded processor.
 
-The recorded 1024-byte benchmark averaged **24,860.52 cycles per call** over
-100 calls, meeting the course target of 25,000 cycles.
+Ten 100-call hardware batches averaged **24,860.598 cycles per call** for
+1024 bytes; every recorded batch average meets the 25,000-cycle target.
 
 ## Implementation
 
@@ -36,7 +36,7 @@ API.
 | Course QEMU suite | All tests passed | RFC vectors and randomized component/keystream tests |
 | Physical-board suite | All tests passed | Also rerun with the original course harness |
 | Jasmin safety checker | No safety violations | Both supplied configurations, lengths **1–256 bytes** |
-| 1024-byte benchmark | **24,860.52 cycles/call** | Average of 100 calls, aligned output |
+| 1024-byte benchmark | **24,860.598 cycles/call** | Mean of ten 100-call batches, aligned output |
 
 These are development results recorded from the author's machine, not CI runs.
 The safety-checker result does not establish a proof for other lengths. The
@@ -89,32 +89,38 @@ make PLATFORM=stm32f4discovery SERIAL_PORT=/dev/ttyUSB0 bench-board
 
 The benchmark preparation raises only the benchmark handler's capacity to 1024
 bytes and adds the corresponding host benchmark. It retains the correctness
-handlers' existing limits. These new project wrappers have been checked with
-local dependency fixtures; the complete wrapper-driven native build has not
-yet been rerun on the board.
+handlers' existing limits. The hardware targets now prepare the board library before firmware
+compilation; see [hardware build notes](docs/hardware-build.md). The repeated
+measurement session used the same library preparation performed manually.
 
 ## Performance
 
-Board: STM32F407G-DISC1, Cortex-M4. The supplied STM32F4 HAL selects a 24 MHz
-benchmark clock with zero flash wait states and measures elapsed cycles using
-SysTick. Each entry below reports the course harness's total divided by 100.
+Ten consecutive hardware runs, each measuring 100 calls per operation, used a
+single flashed firmware image on STM32F407G-DISC1. The pinned HAL selects a
+24 MHz benchmark clock and measures cycles with SysTick; output is aligned.
 
-| Operation | Total cycles, 100 calls | Cycles/call |
-| --- | ---: | ---: |
-| Standalone block | 191,254 | 1,912.54 |
-| Keystream, 64 bytes | 188,052 | 1,880.52 |
-| Keystream, 128 bytes | 341,252 | 3,412.52 |
-| Keystream, 256 bytes | 647,652 | 6,476.52 |
-| Keystream, 1024 bytes | 2,486,052 | **24,860.52** |
+| Operation | Mean cycles/call | Median | Sample SD | Min | Max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standalone block, 64 B | 1912.540 | 1912.54 | 0.000000 | 1912.54 | 1912.54 |
+| Keystream, 64 B | 1880.560 | 1880.52 | 0.126491 | 1880.52 | 1880.92 |
+| Keystream, 128 B | 3412.520 | 3412.52 | 0.000000 | 3412.52 | 3412.52 |
+| Keystream, 256 B | 6476.520 | 6476.52 | 0.000000 | 6476.52 | 6476.52 |
+| Keystream, 1024 B | **24860.598** | 24860.52 | 0.164506 | 24860.52 | 24860.92 |
 
-The standalone block and aligned streaming core use different paths, so their
-per-block costs differ. The measurements include harness timing overhead and
-are averages, not individual-call worst-case bounds. The final implementation
-has one recorded 100-call benchmark run; repeated runs of an earlier revision
-are not counted as repetitions of this result.
+Every recorded 1024-byte batch average is below 25,000 cycles. These are batch
+averages, not individual-call worst-case bounds. The mean is 24.277928 cycles
+per byte. Standalone block and streaming API costs differ because they use
+different implementation paths. Timing overhead has not been subtracted.
 
-Machine-readable results: [benchmarks/results.csv](benchmarks/results.csv).
-Design and optimization sequence: [docs/implementation.md](docs/implementation.md).
+![Recorded hardware performance](benchmarks/performance.png)
+
+[Raw evidence, methodology and reproduction](benchmarks/README.md).
+[Batch data](benchmarks/analysis/batches.csv) and
+[summary statistics](benchmarks/analysis/summary.csv) are regenerated with
+`make benchmark-analysis`, without a board. Whole-firmware text/data/BSS sizes
+are recorded; stack usage was not measured. The earlier single-run measurement
+is retained separately in [benchmarks/results.csv](benchmarks/results.csv).
+Design: [docs/implementation.md](docs/implementation.md).
 
 ## Attribution
 

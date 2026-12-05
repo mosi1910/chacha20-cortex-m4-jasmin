@@ -1,0 +1,40 @@
+Connected to board
+============================================================
+ChaCha20 Board Benchmark
+============================================================
+
+--- ChaCha20 Block Benchmark ---
+
+Benchmarking 100 ChaCha20 blocks...
+Total cycles: 191254
+Cycles per block: 1912.54
+
+--- Keystream Generation Benchmarks ---
+
+Benchmarking 100 keystream generations (64 bytes each)...
+Total cycles: 188052
+Cycles per keystream call: 1880.52
+Blocks needed per call: 1
+Cycles per block (estimated): 1880.52
+
+Benchmarking 100 keystream generations (128 bytes each)...
+Total cycles: 341252
+Cycles per keystream call: 3412.52
+Blocks needed per call: 2
+Cycles per block (estimated): 1706.26
+
+Benchmarking 100 keystream generations (256 bytes each)...
+Total cycles: 647652
+Cycles per keystream call: 6476.52
+Blocks needed per call: 4
+Cycles per block (estimated): 1619.13
+
+Benchmarking 100 keystream generations (1024 bytes each)...
+Total cycles: 2486092
+Cycles per keystream call: 24860.92
+Blocks needed per call: 16
+Cycles per block (estimated): 1553.81
+
+============================================================
+PASS: All benchmarks completed successfully!
+============================================================

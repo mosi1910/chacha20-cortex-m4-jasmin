@@ -1,0 +1,121 @@
+{
+  "interpretation": "Samples are ten 100-call batch averages per operation, not individual-call timings.",
+  "section_sizes_scope": "entire benchmark firmware, not isolated cipher",
+  "session": {
+    "alignment": "4-byte aligned output from benchmark C handler",
+    "archive_filename": "session-20261205-233724-3qyzPh.tar.bz2",
+    "archive_sha256": "3fe7af83a2473541ba0a1ac93f0955e44da1129ff2e140112bb23799624cbeb5",
+    "archive_verification": "All four archived firmware/source hashes matched; source matched the verified baseline; all four harness hashes matched the pinned files plus documented benchmark transformations. Public evidence omits firmware binaries and build/flash logs; keep the original archive for full artifact verification.",
+    "batches": 10,
+    "board": "STM32F407G-DISC1 (reported hardware)",
+    "calls_per_batch": 100,
+    "clock_basis": "Pinned STM32F4 HAL benchmark configuration; not separately measured",
+    "clock_hz": 24000000,
+    "course_commit": "c0510a9fed9bfac6976be1baad764edafcba427c",
+    "evidence_normalization": {
+      "compiler-version.txt": {
+        "change": "Trailing blank lines removed for Git whitespace checks; compiler content unchanged",
+        "original_archive_sha256": "cb9e5109cf0413e34703f1bb1579c70e43b9cdfcdd53a59bec1a60d9b3e66ca3"
+      }
+    },
+    "firmware_sha256": {
+      "chacha20.bin": "d5f0c4319381212f619fff45413c0bdf05c16bab07428ae2acb6389570bcf66e",
+      "chacha20.elf": "3b197fce3bbd4f7b0960e3c584323afaee305a058b82902bb990f2f7a77645fe",
+      "chacha20.jazz": "d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84",
+      "chacha20.s": "2116f12d174d1f4d6bdd7f8a340b040973cea7efd60bd1158c3f7233e06655d6"
+    },
+    "flash_count": 1,
+    "measurement_method": "Ten consecutive host runner invocations after a single build and flash, without rebuilding between runs",
+    "platform": "stm32f4discovery",
+    "public_file_sha256": {
+      "compiler-version.txt": "2d62b64ad290f0d905f5e54047357dfc5c2e6b29986eeffc613d61d72fc3cf93",
+      "course-commit.txt": "2bebba109c969e52e076a66e6bbeb91b7f6ed2693d18b78429368963e775cb94",
+      "firmware-size.txt": "be55b46e5763dea7760f88e7276c78b1b55f6f30c96a956a1d9cd01251de1190",
+      "harness-inputs.sha256": "4b6d2b325145598ab1c689b21b8b87b4a1f4d39304dcd80925cceab7a531f16f",
+      "repository-commit.txt": "1f3204595ca7700f0e1e368ab354621e8adf3d1f87603bdf85cd1008361475bf",
+      "run-1.txt": "c20383218c9d87441f310bf154536d5b952c5a81e032b55c2d96fb1d7746c4b5",
+      "run-10.txt": "1708eb96749f5c9d71d89af91ce8a32d58b97d131b4d1520798b7937f192e2bc",
+      "run-2.txt": "00ad92a46e9a14534193b7d1667166fd6c0209882d4961d54dd614049fb07706",
+      "run-3.txt": "c20383218c9d87441f310bf154536d5b952c5a81e032b55c2d96fb1d7746c4b5",
+      "run-4.txt": "1f89ce85c6c7ffdce6f4443bb826368ef5f52a06895d2541758a7bebee0bb592",
+      "run-5.txt": "c20383218c9d87441f310bf154536d5b952c5a81e032b55c2d96fb1d7746c4b5",
+      "run-6.txt": "c20383218c9d87441f310bf154536d5b952c5a81e032b55c2d96fb1d7746c4b5",
+      "run-7.txt": "c20383218c9d87441f310bf154536d5b952c5a81e032b55c2d96fb1d7746c4b5",
+      "run-8.txt": "c20383218c9d87441f310bf154536d5b952c5a81e032b55c2d96fb1d7746c4b5",
+      "run-9.txt": "c20383218c9d87441f310bf154536d5b952c5a81e032b55c2d96fb1d7746c4b5",
+      "worktree-status.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "repository_commit": "d6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee",
+    "section_sizes_bytes": {
+      "bss": 5420,
+      "data": 136,
+      "text": 18440
+    },
+    "session": "session-20261205-233724-3qyzPh",
+    "stack_usage": "not measured",
+    "timer": "SysTick, AHB clock"
+  },
+  "stack_usage": "not measured",
+  "summary": [
+    {
+      "batches": 10,
+      "bytes_per_call": 64,
+      "calls_per_batch": 100,
+      "max_cycles": 1912.54,
+      "mean_cycles": 1912.54,
+      "mean_cycles_per_byte": 29.8834375,
+      "median_cycles": 1912.54,
+      "min_cycles": 1912.54,
+      "operation": "block",
+      "sample_sd_cycles": 0.0
+    },
+    {
+      "batches": 10,
+      "bytes_per_call": 64,
+      "calls_per_batch": 100,
+      "max_cycles": 1880.92,
+      "mean_cycles": 1880.56,
+      "mean_cycles_per_byte": 29.38375,
+      "median_cycles": 1880.52,
+      "min_cycles": 1880.52,
+      "operation": "keystream",
+      "sample_sd_cycles": 0.12649110640676395
+    },
+    {
+      "batches": 10,
+      "bytes_per_call": 128,
+      "calls_per_batch": 100,
+      "max_cycles": 3412.52,
+      "mean_cycles": 3412.52,
+      "mean_cycles_per_byte": 26.6603125,
+      "median_cycles": 3412.52,
+      "min_cycles": 3412.52,
+      "operation": "keystream",
+      "sample_sd_cycles": 0.0
+    },
+    {
+      "batches": 10,
+      "bytes_per_call": 256,
+      "calls_per_batch": 100,
+      "max_cycles": 6476.52,
+      "mean_cycles": 6476.52,
+      "mean_cycles_per_byte": 25.29890625,
+      "median_cycles": 6476.52,
+      "min_cycles": 6476.52,
+      "operation": "keystream",
+      "sample_sd_cycles": 0.0
+    },
+    {
+      "batches": 10,
+      "bytes_per_call": 1024,
+      "calls_per_batch": 100,
+      "max_cycles": 24860.92,
+      "mean_cycles": 24860.598,
+      "mean_cycles_per_byte": 24.277927734375,
+      "median_cycles": 24860.52,
+      "min_cycles": 24860.52,
+      "operation": "keystream",
+      "sample_sd_cycles": 0.16450599448693168
+    }
+  ]
+}

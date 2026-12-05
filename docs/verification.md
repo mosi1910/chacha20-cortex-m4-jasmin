@@ -89,3 +89,26 @@ Both entry points passed safety analysis for public lengths 0–1025, each with 
 The Jasmin implementation and original course configurations were unchanged. This extends the established length range under the documented checker assumptions and caller preconditions; it is not an unrestricted memory-safety or physical side-channel claim.
 
 Logs and input hashes are under `docs/evidence/extended-safety/`.
+
+## Repeated hardware benchmarks
+
+Ten consecutive runs of the unchanged source were recorded after one build
+and flash, at repository commit `d6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee`.
+Every run completed successfully. Each operation has ten 100-call batches.
+For 1024 bytes the mean is 24,860.598 cycles/call, median 24,860.52, sample
+standard deviation 0.164506, and range 24,860.52–24,860.92. All recorded batch
+averages meet the 25,000-cycle target. Individual-call worst-case timing and
+stack usage were not measured.
+
+The archived source, assembly, ELF and binary checksums matched their manifest;
+the source matched the software-validated baseline. Harness hashes matched the
+pinned files and documented benchmark transformations. Public logs, provenance,
+statistics and plot reproduction are in [benchmarks/](../benchmarks/README.md).
+The original archive is retained separately for binary artifact verification.
+This evidence supersedes the earlier single-run performance limitation.
+
+The missing libopencm3 generated-header issue was resolved before this session
+by building the STM32F4 library. Project hardware targets now perform that
+preparation before compiling the firmware; see [hardware-build.md](hardware-build.md).
+This wrapper ordering was checked with host fixtures; the ten measurements
+were made with the manually prepared library, before that wrapper was added.

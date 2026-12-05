@@ -1,0 +1,2 @@
+   text	   data	    bss	    dec	    hex	filename
+  18440	    136	   5420	  23996	   5dbc	.logs/benchmarks/session-20261205-233724-3qyzPh/chacha20.elf

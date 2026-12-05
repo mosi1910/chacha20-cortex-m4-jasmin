@@ -1,0 +1,4 @@
+2558919bdb2baaf3b8ef89b232429ff0e3fd153a2780a324e7bb8657cf65928b  .course/ecsw-assignments-public/assignment1-chacha20/src/main.c
+ed181c97735fa3b2ba953f85ff8c60e0757aef1ab6ab87f7d3adaaa874e9aff0  .course/ecsw-assignments-public/assignment1-chacha20/tests/test_bench-chacha20.py
+174b759798bce008aaa82cefb296e5a224a406ddb288c54416fce6577099d834  .course/ecsw-assignments-public/common/hal/hal.c
+1e278e7ebaecadaa03466699715d181197203d88341fd2ec5c02d571e42a235a  .course/ecsw-assignments-public/common/Makefile.common

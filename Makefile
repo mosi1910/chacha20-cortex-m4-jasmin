@@ -21,6 +21,9 @@ help:
 	@echo "make check-safety   Run supplied safety checks (lengths 1-256)"
 	@echo "make test-board     Build, flash, and test the physical board"
 	@echo "make bench-board    Build, flash, and benchmark through 1024 bytes"
+	@echo "make prepare-board  Prepare board dependencies without flashing"
+	@echo "make benchmark-analysis  Regenerate the recorded ten-batch statistics"
+	@echo "make test-benchmark-analysis  Test benchmark parsing and failure cases"
 
 setup prepare-validation:
 	@$(PYTHON) tools/prepare_course.py --mode validation
@@ -45,9 +48,11 @@ check-safety: prepare-validation
 	@$(MAKE) -C $(ASSIGNMENT) JASMINC="$(JASMINC)" check-safety
 
 test-board: prepare-validation
+	@$(MAKE) board-library
 	@$(MAKE) -C $(ASSIGNMENT) JASMINC="$(JASMINC)" PLATFORM="$(PLATFORM)" SERIAL_PORT="$(SERIAL_PORT)" test-board
 
 bench-board: prepare-benchmark
+	@$(MAKE) board-library
 	@$(MAKE) -C $(ASSIGNMENT) JASMINC="$(JASMINC)" PLATFORM="$(PLATFORM)" SERIAL_PORT="$(SERIAL_PORT)" bench-board
 
 # BEGIN Step 4 extended correctness
@@ -68,3 +73,26 @@ test-extended-qemu: prepare-validation
 check-safety-extended:
 	@$(PYTHON) tools/check_safety_extended.py --jasminc "$(JASMINC)"
 # END Step 5 extended safety
+
+# BEGIN Step 7 hardware preparation and benchmark analysis
+.PHONY: prepare-board board-library benchmark-analysis test-benchmark-analysis
+
+# Build generated family headers before the firmware compiles main.c.
+prepare-board: prepare-validation
+	@$(MAKE) board-library
+
+board-library:
+	@case "$(PLATFORM)" in \
+	  stm32f4discovery) board_family=stm32/f4 ;; \
+	  board) board_family=stm32/l4 ;; \
+	  *) echo "Unsupported board platform: $(PLATFORM)" >&2; exit 2 ;; \
+	esac; \
+	test -d "$(COURSE_DIR)/common/libopencm3" || { echo "Run make setup first" >&2; exit 2; }; \
+	$(MAKE) -C "$(COURSE_DIR)/common/libopencm3" TARGETS="$$board_family"
+
+benchmark-analysis:
+	@$(PYTHON) tools/analyze_benchmarks.py
+
+test-benchmark-analysis:
+	@$(PYTHON) -m unittest discover -s tools/tests -p test_benchmark_analysis.py
+# END Step 7 hardware preparation and benchmark analysis
