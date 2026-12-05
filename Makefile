@@ -49,3 +49,15 @@ test-board: prepare-validation
 
 bench-board: prepare-benchmark
 	@$(MAKE) -C $(ASSIGNMENT) JASMINC="$(JASMINC)" PLATFORM="$(PLATFORM)" SERIAL_PORT="$(SERIAL_PORT)" bench-board
+
+# BEGIN Step 4 extended correctness
+.PHONY: test-extended-reference test-extended-qemu
+
+test-extended-reference:
+	@$(PYTHON) tests/test_extended.py --check-reference-only
+
+test-extended-qemu: prepare-validation
+	@$(PYTHON) tests/test_extended.py --check-reference-only
+	@$(MAKE) -C tests/firmware PLATFORM=qemu JASMINC="$(JASMINC)" all
+	@$(PYTHON) tests/test_extended.py --report .logs/extended/report.json
+# END Step 4 extended correctness

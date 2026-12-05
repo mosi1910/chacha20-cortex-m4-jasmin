@@ -123,3 +123,12 @@ The supplied course materials identify RFC 8439 as the algorithm specification.
 
 Development involved minor ChatGPT and Claude assistance. [AI_USAGE.md](AI_USAGE.md) describes their roles. See
 [NOTICE.md](NOTICE.md) for provenance and the current licensing status.
+
+## Extended correctness suite
+
+The separate [extended test harness](tests/README.md) compares compiled ARM
+outputs with OpenSSL for boundary lengths through 1025 bytes, destination
+alignments 0–3, guard bytes, input integrity, and component counter updates.
+Run `make test-extended-qemu` in the pinned environment. The default suite has
+708 cases. All 708 cases passed against the compiled ARM implementation under QEMU.
+See `docs/verification.md` and `docs/evidence/extended/`.

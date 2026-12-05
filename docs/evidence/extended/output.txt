@@ -1,0 +1,86 @@
+Prepared validation harness at <checkout>/.course/ecsw-assignments-public
+Implementation SHA-256: d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84
+Only the generated dependency checkout was updated.
+Reference: OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+PASS: OpenSSL mapping matches the supplied RFC 8439 vector
+make[1]: Entering directory '<checkout>/tests/firmware'
+arm-none-eabi-gcc -I<checkout>/.course/ecsw-assignments-public/assignment1-chacha20/src -mthumb -mcpu=cortex-m4 -mfloat-abi=hard -mfpu=fpv4-sp-d16 -I<checkout>/.course/ecsw-assignments-public/common/hal -I. -Wall -Wextra -Wimplicit-function-declaration -Wredundant-decls -Wmissing-prototypes -Wstrict-prototypes -fno-common -ffunction-sections -fdata-sections -MD -MP -g3 -O2 -I<checkout>/.course/ecsw-assignments-public/common/mps2 -DQEMU_PLATFORM -DDATA_IN_FLASH -c main.c -o <checkout>/.build/extended/main.o
+jasminc -arch arm-m4 -system linux -o <checkout>/.build/extended/chacha20.s <checkout>/src/chacha20.jazz
+warning: support of the ARMv7 architecture is experimental
+"<checkout>/src/chacha20.jazz", line 1233 (61-68)
+warning: unused variable msg_ptr.279
+arm-none-eabi-as -mthumb -mcpu=cortex-m4 -mfloat-abi=hard -mfpu=fpv4-sp-d16 <checkout>/.build/extended/chacha20.s -o <checkout>/.build/extended/chacha20.o
+  CC      <checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:14:6: warning: no previous prototype for 'SystemInit' [-Wmissing-prototypes]
+   14 | void SystemInit(void) {
+      |      ^~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:35:6: warning: no previous prototype for 'SysTick_Handler' [-Wmissing-prototypes]
+   35 | void SysTick_Handler(void) { ++overflowcnt; }
+      |      ^~~~~~~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:127:6: warning: no previous prototype for 'NMI_Handler' [-Wmissing-prototypes]
+  127 | void NMI_Handler(void) {
+      |      ^~~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:132:6: warning: no previous prototype for 'HardFault_Handler' [-Wmissing-prototypes]
+  132 | void HardFault_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:137:6: warning: no previous prototype for 'MemManage_Handler' [-Wmissing-prototypes]
+  137 | void MemManage_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:142:6: warning: no previous prototype for 'BusFault_Handler' [-Wmissing-prototypes]
+  142 | void BusFault_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:147:6: warning: no previous prototype for 'UsageFault_Handler' [-Wmissing-prototypes]
+  147 | void UsageFault_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:152:6: warning: no previous prototype for 'SVC_Handler' [-Wmissing-prototypes]
+  152 | void SVC_Handler(void) {
+      |      ^~~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:157:6: warning: no previous prototype for 'DebugMon_Handler' [-Wmissing-prototypes]
+  157 | void DebugMon_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:162:6: warning: no previous prototype for 'PendSV_Handler' [-Wmissing-prototypes]
+  162 | void PendSV_Handler(void) {
+      |      ^~~~~~~~~~~~~~
+<checkout>/.course/ecsw-assignments-public/common/hal/hal-qemu.c:167:6: warning: no previous prototype for 'Default_Handler' [-Wmissing-prototypes]
+  167 | void Default_Handler(void) { semihosting_syscall(REPORT_EXCEPTION, ApplicationExit); }
+      |      ^~~~~~~~~~~~~~~
+  AS      <checkout>/.course/ecsw-assignments-public/common/mps2/startup_MPS2.S
+  LD      <checkout>/.build/extended/chacha20_extended.elf
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): in function `_close_r':
+closer.c:(.text._close_r+0xc): warning: _close is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): in function `_lseek_r':
+lseekr.c:(.text._lseek_r+0x10): warning: _lseek is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): in function `_read_r':
+readr.c:(.text._read_r+0x10): warning: _read is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): in function `_write_r':
+writer.c:(.text._write_r+0x10): warning: _write is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: warning: write.o: missing .note.GNU-stack section implies executable stack
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: NOTE: This behaviour is deprecated and will be removed in a future version of the linker
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: warning: <checkout>/.build/extended/chacha20_extended.elf has a LOAD segment with RWX permissions
+  OBJCOPY <checkout>/.build/extended/chacha20_extended.bin
+  OBJCOPY <checkout>/.build/extended/chacha20_extended.hex
+   text	   data	    bss	    dec	    hex	filename
+  14800	     88	   3872	  18760	   4948	<checkout>/.build/extended/chacha20_extended.elf
+make[1]: Leaving directory '<checkout>/tests/firmware'
+Reference: OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+PASS: OpenSSL mapping matches the supplied RFC 8439 vector
+Running 708 compiled-ARM cases, seed=8439
+PASS: 50/708 cases
+PASS: 100/708 cases
+PASS: 150/708 cases
+PASS: 200/708 cases
+PASS: 250/708 cases
+PASS: 300/708 cases
+PASS: 350/708 cases
+PASS: 400/708 cases
+PASS: 450/708 cases
+PASS: 500/708 cases
+PASS: 550/708 cases
+PASS: 600/708 cases
+PASS: 650/708 cases
+PASS: 700/708 cases
+PASS: All 708 extended correctness cases passed

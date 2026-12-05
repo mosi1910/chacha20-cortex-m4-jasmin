@@ -67,3 +67,17 @@ had not been run through the native toolchain.
 
 Logs, the tested repository commit, and the source checksum are preserved
 under `docs/evidence/clean-clone/`.
+
+## Extended correctness validation — 2026-12-05
+
+All 708 extended correctness cases passed against the compiled ARM
+implementation under QEMU, with exit status zero.
+
+Coverage includes boundary lengths from 0 through 1025 bytes, destination
+offsets 0–3, guard bytes, key/nonce integrity, component state and counter
+updates, the RFC block vector, and deterministic randomized cases.
+Outputs were compared with the required OpenSSL reference.
+
+This is functional correctness evidence, not an extension of the formal
+memory-safety proof or a new physical-board timing measurement.
+The log and detailed report are under `docs/evidence/extended/`.
