@@ -1,164 +1,154 @@
-# ChaCha20 IETF in Jasmin for ARM Cortex-M4
+# ChaCha20 IETF for ARM Cortex-M4
 
 [![Build and Verify](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml/badge.svg)](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml)
 
-A constant-time ChaCha20 IETF keystream implementation in Jasmin, developed
-and benchmarked on an STM32F407G-DISC1. The project explores how register
-allocation, ARM shifted operands, and memory traffic affect cryptographic
-software on a small embedded processor.
+An optimized ChaCha20 IETF keystream implementation in **Jasmin 2025.06.3**,
+targeting ARM Cortex-M4. Developed from the Engineering Cryptographic Software
+course template, with reproducible builds, differential tests, checker results
+and measurements from an STM32F407G-DISC1.
 
-Ten 100-call hardware batches averaged **24,860.598 cycles per call** for
-1024 bytes; every recorded batch average meets the 25,000-cycle target.
+**1024 bytes: 24,860.598 cycles per call, or 24.278 cycles per byte.** This is
+the mean of ten 100-call hardware batches. Every recorded batch average meets
+the 25,000-cycle course target.
 
 ## Implementation
 
-- 256-bit key, 96-bit nonce, and 32-bit block counter.
-- Twenty ChaCha rounds with little-endian input and output.
-- Eight state words cached in registers in the aligned full-block core.
-- Rotations folded into ADD/EOR operands and ten double rounds unrolled.
-- Direct word output for aligned complete blocks; a byte-safe buffered path
-  handles unaligned destinations and final partial blocks.
-- Plain constant-time checking with the existing Jasmin information-flow
-  annotations. Control flow and memory addresses depend on public values.
+The cipher uses a 256-bit key, 96-bit nonce, 32-bit block counter and 20 rounds.
+Its aligned full-block core reduces register and memory overhead through:
 
-The exported `crypto_stream_chacha20_ietf` function generates keystream, starting
-at block counter zero. The course function named `chacha20_encrypt_bytes` also
-generates keystream: its `msg_ptr` argument is intentionally unused. This
-repository does not implement ChaCha20-Poly1305 or an authenticated-encryption
-API.
+- Eight state words cached in registers, with the remaining words on the stack.
+- Rotations folded into ARM ADD/EOR operands and ten double rounds unrolled.
+- Feed-forward fused with output, using aligned word stores directly into the
+  caller's buffer.
+- A buffered byte-store path for unaligned destinations and final partial blocks.
 
-## Recorded verification
+Length and alignment select public execution paths. Key-dependent words are
+processed with addition, XOR and fixed rotations. See the
+[implementation notes](docs/implementation.md) for instruction selection,
+register lifetimes and the optimization sequence.
 
-| Check | Recorded result | Scope |
+## Verification
+
+| Check | Recorded result | Scope and evidence |
 | --- | --- | --- |
-| Jasmin compilation | Passed | Jasmin 2025.06.3, `arm-m4` |
-| Plain `jasmin-ct` | Passed | Existing exported information-flow annotations |
-| Course QEMU suite | All tests passed | RFC vectors and randomized component/keystream tests |
-| Physical-board suite | All tests passed | Also rerun with the original course harness |
-| Jasmin safety checker | No safety violations | Both supplied configurations, lengths **1–256 bytes** |
-| 1024-byte benchmark | **24,860.598 cycles/call** | Mean of ten 100-call batches, aligned output |
+| Compilation and plain constant time | Passed | Jasmin `arm-m4`; existing information-flow annotations |
+| Course correctness tests | Passed in QEMU and on hardware | RFC vectors and randomized component/stream tests; [record](docs/verification.md) |
+| Extended differential tests | **708 cases passed** under QEMU | OpenSSL comparison, lengths through 1025 B, offsets 0–3, guards and counter updates; [report](docs/evidence/extended/report.json) |
+| Memory-safety checks | Both entry points passed | Original lengths 1–256 and extended lengths **0–1025**, under checker assumptions and caller preconditions; [report](docs/evidence/extended-safety/report.json) |
+| Hosted CI | Passed | Compilation, plain CT, reference tests, both QEMU suites and both safety ranges; [recorded run](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47579907154) |
 
-These are development results recorded from the author's machine, not CI runs.
-The safety-checker result does not establish a proof for other lengths. The
-1024-byte benchmark measures time; it does not compare the output at that
-length. See [verification details](docs/verification.md).
+CI uses the pinned course Nix environment and external actions pinned to commit
+IDs. It retains verification artifacts and runs without a board. See
+[CI details](docs/ci.md), [test coverage](tests/README.md) and the
+[security model](docs/security.md). Tests provide functional evidence; the
+project does not claim an exhaustive proof of RFC correctness or resistance
+to power, electromagnetic or fault attacks.
 
-## Build and test
+## Performance
 
-The implementation lives in [src/chacha20.jazz](src/chacha20.jazz). The original
-course firmware, reference models, board support, and tests are fetched as a
-separate dependency. Their revision is pinned in [toolchain.json](toolchain.json)
-to the commit identified by the supplied source archive.
+STM32F407G-DISC1, aligned output. The pinned HAL selects a 24 MHz benchmark
+clock with zero flash wait states and measures elapsed cycles using SysTick.
+Each row summarizes ten consecutive batches of 100 calls after one build and
+flash. Harness timing overhead is included.
 
-From this repository root, with Git, Make, and Python 3 available:
+| Keystream length | Mean cycles/call | Mean cycles/byte |
+| --- | ---: | ---: |
+| 64 B | 1,880.560 | 29.384 |
+| 128 B | 3,412.520 | 26.660 |
+| 256 B | 6,476.520 | 25.299 |
+| 1024 B | **24,860.598** | **24.278** |
+
+![Mean cycles per call and byte on STM32F407](benchmarks/performance.png)
+
+For 1024 bytes, batch averages range from **24,860.52 to 24,860.92 cycles**.
+These are batch averages, not individual-call worst-case bounds. The standalone
+block uses a different path and averages 1,912.54 cycles. Unaligned and partial
+outputs are correctness-tested but have no timing bound from this session.
+Stack usage was not measured.
+
+[Raw logs and methodology](benchmarks/README.md) ·
+[Batch measurements](benchmarks/analysis/batches.csv) ·
+[Summary statistics](benchmarks/analysis/summary.csv)
+
+## Build and reproduce
+
+On a Linux host with Git, Make, Python 3, Nix and the OpenSSL command-line tool:
 
 ```bash
+git clone https://github.com/mosi1910/chacha20-cortex-m4-jasmin.git
+cd chacha20-cortex-m4-jasmin
 make setup
 nix --extra-experimental-features 'nix-command flakes' develop ./.course/ecsw-assignments-public
 ```
 
-The second command enters the pinned course environment. In that shell:
+The last command enters the pinned course environment. From the project root
+in that shell, run the software checks:
 
 ```bash
-make compile
-make check-ct
-make test-reference
-make test-qemu
-make check-safety
+make compile &&
+make check-ct &&
+make test-reference &&
+make test-qemu &&
+make test-extended-qemu &&
+make check-safety &&
+make check-safety-extended
 ```
 
-`make test-reference` checks the upstream Python model. `make test-qemu` checks
-the compiled Jasmin implementation. `make check-safety` uses the original
-1–256-byte configurations without widening or weakening them.
+These checks require **no physical board**. The first setup may download and
+build substantial dependencies; safety analysis can take several minutes.
+OpenSSL is the required independent oracle for the extended suite.
+`test-reference` checks the course Python model; the QEMU targets execute the
+compiled ARM implementation.
 
-The preparation script copies this project's implementation into the ignored
-dependency checkout. It preserves the course correctness tests and makes their
-runner return a failure status when a test fails. See
-[reproduction notes](docs/reproduction.md) for all harness changes and for a
-mode that uses the original runner unchanged.
+To regenerate and test the recorded benchmark analysis without hardware:
 
-### Physical-board validation and timing
+```bash
+make benchmark-analysis && make test-benchmark-analysis
+```
 
-The following commands build and **flash** an STM32F407G-DISC1. They need a
-connected board and UART adapter; change the serial port as appropriate.
+The source is [src/chacha20.jazz](src/chacha20.jazz). Setup fetches the course
+harness at the revision in [toolchain.json](toolchain.json), initializes its
+submodules and installs this implementation into the generated checkout.
+The [reproduction notes](docs/reproduction.md) document preparation modes and
+runner exit-status fixes. The original course safety configurations stay intact.
+
+### Optional hardware checks
+
+These commands **build and flash** the STM32F407G-DISC1. Connect the board and
+UART adapter to the machine running them, and adjust the serial port as needed:
 
 ```bash
 make PLATFORM=stm32f4discovery SERIAL_PORT=/dev/ttyUSB0 test-board
 make PLATFORM=stm32f4discovery SERIAL_PORT=/dev/ttyUSB0 bench-board
 ```
 
-The benchmark preparation raises only the benchmark handler's capacity to 1024
-bytes and adds the corresponding host benchmark. It retains the correctness
-handlers' existing limits. The hardware targets now prepare the board library before firmware
-compilation; see [hardware build notes](docs/hardware-build.md). The repeated
-measurement session used the same library preparation performed manually.
+The targets build libopencm3 before firmware compilation. See
+[hardware preparation](docs/hardware-build.md) and the
+[one-flash, repeated benchmark procedure](benchmarks/README.md#repeat-measurements-on-hardware).
 
-## Performance
+## API and security limits
 
-Ten consecutive hardware runs, each measuring 100 calls per operation, used a
-single flashed firmware image on STM32F407G-DISC1. The pinned HAL selects a
-24 MHz benchmark clock and measures cycles with SysTick; output is aligned.
+`crypto_stream_chacha20_ietf` generates keystream starting at counter zero.
+The course component named `chacha20_encrypt_bytes` also emits keystream;
+its message pointer is unused. Each component call consumes a counter value
+for a partial final block and discards the unused bytes. This API provides
+no authentication or ChaCha20-Poly1305.
 
-| Operation | Mean cycles/call | Median | Sample SD | Min | Max |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Standalone block, 64 B | 1912.540 | 1912.54 | 0.000000 | 1912.54 | 1912.54 |
-| Keystream, 64 B | 1880.560 | 1880.52 | 0.126491 | 1880.52 | 1880.92 |
-| Keystream, 128 B | 3412.520 | 3412.52 | 0.000000 | 3412.52 | 3412.52 |
-| Keystream, 256 B | 6476.520 | 6476.52 | 0.000000 | 6476.52 | 6476.52 |
-| Keystream, 1024 B | **24860.598** | 24860.52 | 0.164506 | 24860.52 | 24860.92 |
-
-Every recorded 1024-byte batch average is below 25,000 cycles. These are batch
-averages, not individual-call worst-case bounds. The mean is 24.277928 cycles
-per byte. Standalone block and streaming API costs differ because they use
-different implementation paths. Timing overhead has not been subtracted.
-
-![Recorded hardware performance](benchmarks/performance.png)
-
-[Raw evidence, methodology and reproduction](benchmarks/README.md).
-[Batch data](benchmarks/analysis/batches.csv) and
-[summary statistics](benchmarks/analysis/summary.csv) are regenerated with
-`make benchmark-analysis`, without a board. Whole-firmware text/data/BSS sizes
-are recorded; stack usage was not measured. The earlier single-run measurement
-is retained separately in [benchmarks/results.csv](benchmarks/results.csv).
-Design: [docs/implementation.md](docs/implementation.md).
+Callers must ensure nonce uniqueness per key, valid disjoint buffers, enough
+output capacity and no counter exhaustion. Plain constant-time checking applies
+to secret-dependent branches and addresses under the existing annotations and
+checker model. The safety result covers the configured lengths and assumptions,
+not arbitrary addresses or every possible 32-bit length. Full preconditions
+and side-channel limits are in [docs/security.md](docs/security.md).
 
 ## Attribution
 
 Developed by **Mostafa Khoshsiyar** for Engineering Cryptographic Software,
-using the template and infrastructure from
+using the template, interfaces and infrastructure from
 [cryptojedi/ecsw-assignments-public](https://github.com/cryptojedi/ecsw-assignments-public).
-The supplied course materials identify RFC 8439 as the algorithm specification.
+The course harness is fetched as a pinned dependency. See [NOTICE.md](NOTICE.md)
+for provenance and licensing status.
 
-Development involved minor ChatGPT and Claude assistance. [AI_USAGE.md](AI_USAGE.md) describes their roles. See
-[NOTICE.md](NOTICE.md) for provenance and the current licensing status.
-
-## Extended correctness suite
-
-The separate [extended test harness](tests/README.md) compares compiled ARM
-outputs with OpenSSL for boundary lengths through 1025 bytes, destination
-alignments 0–3, guard bytes, input integrity, and component counter updates.
-Run `make test-extended-qemu` in the pinned environment. The default suite has
-708 cases. All 708 cases passed against the compiled ARM implementation under QEMU.
-See `docs/verification.md` and `docs/evidence/extended/`.
-
-## Security model and wider safety checks
-
-See [docs/security.md](docs/security.md) for secret/public data, caller
-preconditions, nonce/counter limits, and the scope of the verification claims.
-`make check-safety-extended` attempts both entry points over lengths 0–1025
-using separate configurations. It records source/configuration hashes and
-results under `.logs/security/extended-safety/`. A larger interval is an
-additional proof obligation, not a result established by editing a config.
-See [verification/README.md](verification/README.md) for the procedure.
-
-## Automated software verification
-
-The [Build and Verify workflow](.github/workflows/ci.yml) runs compilation,
-plain constant-time checking, the original and extended QEMU suites, reference
-model tests, and both safety ranges. It uses pinned action commit IDs and the
-pinned course Nix environment, with logs and reports collected as artifacts.
-See [docs/ci.md](docs/ci.md) for permissions, reproduction, and failure handling.
-
-Check the [Actions page](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml)
-for the actual result. Adding a workflow does not establish that it has passed.
-Hardware tests and timing remain separate; this workflow never flashes a board.
+ChatGPT assisted with implementation drafts, optimization, test tooling and
+documentation. Claude assisted with environment setup, interpreting tool output,
+performance analysis and review, including the suggestion to inline quarterround.
