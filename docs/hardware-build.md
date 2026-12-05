@@ -37,8 +37,11 @@ This change affects build order in the standalone project Makefile. It does
 not patch the upstream Makefile, change compiler flags, change the Jasmin
 source, or add board dependencies to software-only CI targets. The underlying
 manual STM32F4 library build succeeded before the recorded ten-run session.
-The wrapper ordering and failure propagation were checked with host fixtures;
-full native execution of the newly added wrapper is a separate check.
+The wrapper ordering and failure propagation were checked with host fixtures.
+`make prepare-board PLATFORM=stm32f4discovery` subsequently completed on the
+author's machine without flashing. It reused the already prepared library and
+is evidence for the build-only wrapper, not a fresh-checkout hardware test or
+a new run of the flashing wrappers.
 
 For direct original-harness commands that bypass the project wrappers, prepare
 the library first too. A missing header is a dependency-generation issue; do

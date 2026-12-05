@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-${{ github.workflow }}-${{ github.ref }}
+  group: verify-${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 defaults:
@@ -19,7 +19,27 @@ defaults:
     shell: bash
 
 jobs:
+  changes:
+    name: Classify changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      verify: ${{ steps.paths.outputs.verify }}
+    steps:
+      - name: Check out source and history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Test change routing
+        run: make test-ci-routing
+      - name: Decide whether full verification is needed
+        id: paths
+        run: python3 tools/ci_paths.py
+
   verification:
+    needs: changes
+    if: ${{ always() && !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.verify != 'false') }}
     name: Compile, test, and check safety
     runs-on: ubuntu-24.04
     timeout-minutes: 90

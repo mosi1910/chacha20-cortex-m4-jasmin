@@ -12,8 +12,11 @@ make check-safety-extended
 ```
 
 This checks both `crypto_stream_chacha20_ietf` and
-`test_chacha20_encrypt_bytes`. It is a new proof attempt. Native success is
-not assumed from the earlier tests or from merely changing a JSON interval.
+`test_chacha20_encrypt_bytes`. Both passed for 0–1025 with exit status zero
+and an explicit `No Safety Violation` result. The preserved
+[report](../docs/evidence/extended-safety/report.json) and per-entry logs
+identify the checked source and configurations. A later source or configuration
+change requires a new run; changing the interval alone is not evidence of safety.
 
 The runner preserves full output under `.logs/security/extended-safety/` and
 writes `report.json`. For each entry point, it records the configuration hash,

@@ -96,3 +96,8 @@ benchmark-analysis:
 test-benchmark-analysis:
 	@$(PYTHON) -m unittest discover -s tools/tests -p test_benchmark_analysis.py
 # END Step 7 hardware preparation and benchmark analysis
+
+# CI routing tests use only host Python and Git.
+.PHONY: test-ci-routing
+test-ci-routing:
+	@$(PYTHON) -m unittest discover -s tools/tests -p test_ci_paths.py

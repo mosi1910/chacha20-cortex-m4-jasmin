@@ -1,114 +1,123 @@
 # Verification record
 
-The author ran the native checks on Kali with Jasmin 2025.06.3, ARM GCC 13.3,
-QEMU, OpenOCD, and an STM32F407G-DISC1. Results below were supplied during
-development. No physical board was operated by ChatGPT.
+This page summarizes established results for the unchanged Jasmin source:
+
+```text
+SHA-256: d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84
+```
+
+Native development used Kali, Jasmin 2025.06.3, ARM GCC 13.3, QEMU, OpenOCD and
+an STM32F407G-DISC1. Hosted software checks used the pinned course environment
+on GitHub Actions. Physical-board results were supplied by the author; no
+physical board was operated by ChatGPT.
+
+## Current results
+
+| Property | Established result | Evidence and scope |
+| --- | --- | --- |
+| Compilation | Passed for `arm-m4` | [Clean-clone compilation](evidence/clean-clone/compile.txt) and hosted CI |
+| Plain constant time | Passed under the existing annotations | [Checker log](evidence/clean-clone/check-ct.txt); [security model](security.md) |
+| Course functional tests | QEMU and physical-board suites passed | [QEMU log](evidence/clean-clone/test-qemu.txt); board result recorded during development |
+| Independent differential tests | All 708 cases passed under QEMU | [Log](evidence/extended/output.txt) and [report](evidence/extended/report.json) |
+| Original memory-safety checks | Both entry points passed for lengths 1–256 | [Original checker log](evidence/clean-clone/check-safety.txt) |
+| Extended memory-safety checks | Both entry points passed for lengths 0–1025 | [Extended report](evidence/extended-safety/report.json) and full per-entry logs |
+| Hardware performance | Ten 100-call batches per operation completed | [Raw session](../benchmarks/raw/session-20261205-233724-3qyzPh/) and [summary](../benchmarks/analysis/summary.csv) |
+| Hosted full verification | All configured checks passed | [Recorded run 47579907154](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47579907154) |
 
 ## Correctness and information flow
 
-- Plain `jasmin-ct --arch=arm-m4 src/chacha20.jazz`: passed.
-- Quarterround RFC vector and 100 randomized cases: passed.
-- Ten randomized column and ten randomized diagonal tests: passed.
-- ChaCha20 block RFC vector and 100 randomized cases: passed.
-- Key setup, IV setup, and 64/128/192/256-byte component tests: passed.
-- One hundred 64-byte and one hundred 140-byte stream tests: passed.
-- QEMU and physical-board suites were rerun successfully in a separate
-  checkout with the original course Makefile, C firmware, and tests.
+The course suites passed the quarterround RFC vector and 100 randomized cases,
+ten randomized column and ten randomized diagonal tests, a block RFC vector
+and 100 randomized blocks, key/IV setup, 64/128/192/256-byte component tests,
+and 100 tests each for 64-byte and 140-byte streams. The QEMU and board suites
+were also rerun successfully in a separate checkout with the original course
+Makefile, C firmware and tests.
+
+The extended suite compares the real exported ARM routines with OpenSSL.
+Its 708 cases include boundary lengths 0–1025, output offsets 0–3, guard bytes,
+key/nonce integrity, component state and counter updates, RFC data and seeded
+random cases. See [coverage and reference mapping](../tests/README.md).
+These tests provide functional evidence, not an exhaustive algorithm proof.
+
+Plain `jasmin-ct` checks a separate property: secret-dependent control flow and
+addresses under the existing information-flow contracts. It does not establish
+power/EM or fault resistance. Source changes require renewed validation.
 
 ## Memory safety
 
-Both original safety configurations returned `No Safety Violation`:
+Both `crypto_stream_chacha20_ietf` and `test_chacha20_encrypt_bytes` returned
+an explicit `No Safety Violation` result with exit status zero over 0–1025.
+The supplied 1–256 configurations remain unchanged and also passed.
+The wider analysis uses separate [configurations](../verification/README.md).
 
-| Entry point | Configured public input |
-| --- | --- |
-| `crypto_stream_chacha20_ietf` | `ct_len` in 1–256 |
-| `test_chacha20_encrypt_bytes` | `msg_len` in 1–256 |
+Results depend on the checker model, configured ranges and
+[caller preconditions](security.md#caller-preconditions). They do not prove
+that arbitrary C pointers refer to allocated storage or establish safety for
+every possible 32-bit length. The experimental-ARM and unused-`msg_ptr`
+warnings were nonfatal. A possible safety violation is an obligation to
+investigate, not automatically a demonstrated vulnerability.
 
-This result was also rerun successfully in the original-harness checkout.
-It does not cover zero-length or 1024-byte calls. The experimental-ARM and
-unused-`msg_ptr` compiler warnings were nonfatal.
+## Hardware performance
 
-## Timing
+At measured repository commit
+`d6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee`, ten consecutive runs used one
+flashed firmware image and the source hash above. Each operation has ten
+100-call batch totals. For 1024 bytes:
 
-[results.csv](../benchmarks/results.csv) transcribes the final reported
-100-call run. It is structured data derived from terminal output, not a
-raw instrument log. The 1024-byte measurement is 139.48 cycles below the
-25,000-cycle target. Individual-call worst-case timing was not measured.
+| Statistic | Cycles/call |
+| --- | ---: |
+| Mean | 24,860.598 |
+| Median | 24,860.52 |
+| Sample standard deviation | 0.164506 |
+| Minimum batch average | 24,860.52 |
+| Maximum batch average | 24,860.92 |
 
-The benchmark uses a fixed key/nonce and an aligned output buffer. It neither
-compares the output for 1024 bytes nor establishes an unaligned-output timing
-bound. Earlier repeated measurements used an older source revision.
+Every recorded batch average is below the 25,000-cycle target. Individual-call
+worst-case timing, stack usage and an unaligned-output timing bound were not
+measured. The benchmark uses aligned output and a fixed key/nonce. Timing
+does not check output correctness; the extended functional suite independently
+covers the 1024-byte length.
 
-## Source identity and new packaging
+The source, assembly, ELF and binary hashes in the supplied archive matched
+their manifest. The source matched the software-validated baseline. Harness
+hashes matched the pinned course files and documented benchmark transformations.
+See [benchmark methodology](../benchmarks/README.md) for public evidence,
+regeneration, whole-firmware section sizes and retained archive details.
+The earlier [single-run CSV](../benchmarks/results.csv) is historical data;
+it is not an extra sample in this ten-run session.
 
-The initial implementation in this repository was copied unchanged from the
-last safety-friendly development version. Its SHA-256 is recorded in
-[toolchain.json](../toolchain.json). Before publishing, compare it with the
-verified source on the author's machine if that file has been edited since.
+## Hosted CI and board preparation
 
-The standalone repository adds documentation and harness-preparation tooling.
-The new tooling is checked with local source fixtures, idempotency checks, and
-Python syntax checks. Fetching the real pinned checkout and running the entire
-native toolchain through these wrappers remain separate reproduction steps;
-the recorded native successes are not represented as executions of these new
-wrappers. No passing CI badge is asserted.
+Recorded full CI successes include
+[47560723724](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47560723724)
+and [47579907154](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47579907154).
+They cover compilation, plain CT, course reference tests, both QEMU suites
+and both safety ranges. Hardware tests and timings are separate.
+Check the Actions page for later results; these links identify specific runs.
 
-## Clean-clone validation — 2026-12-05
+The new documentation-only CI routing has local unit and Git-fixture checks;
+its first hosted execution is a separate validation step. A quick successful
+documentation run means the existing source was unchanged, not that every
+native checker ran again. See [CI behavior](ci.md).
 
-The standalone repository was cloned into a new directory and its pinned
-environment prepared successfully. The project Makefile targets for compilation,
-plain constant-time checking, reference tests, QEMU correctness tests, and both
-memory-safety checks all completed successfully.
+The board library was prepared manually before the ten-run timing session.
+The project's later `make prepare-board PLATFORM=stm32f4discovery` wrapper
+also completed successfully on the author's machine without flashing. That
+build-only run reused the prepared library; it was not another measurement
+or a fresh-checkout board test. See [hardware build notes](hardware-build.md).
 
-The safety configurations remain restricted to lengths 1–256 bytes.
-This run did not include physical-board tests or new timing measurements.
-It supersedes the earlier statement that the software validation wrappers
-had not been run through the native toolchain.
+## Validation milestones
 
-Logs, the tested repository commit, and the source checksum are preserved
-under `docs/evidence/clean-clone/`.
+- **2026-12-05, clean clone:** compilation, plain CT, course reference tests,
+  QEMU and both original 1–256 safety checks passed through the standalone
+  project wrappers. [Logs and tested commit](evidence/clean-clone/).
+- **2026-12-05, extended correctness:** all 708 compiled-ARM cases passed with
+  exit status zero. [Evidence](evidence/extended/).
+- **2026-12-05, extended safety:** both entry points passed for 0–1025 with
+  unchanged Jasmin and original configurations. [Evidence](evidence/extended-safety/).
+- **Repeated hardware session:** ten complete runs tied to one source and
+  firmware identity; see the session metadata for the measured commit.
 
-## Extended correctness validation — 2026-12-05
-
-All 708 extended correctness cases passed against the compiled ARM
-implementation under QEMU, with exit status zero.
-
-Coverage includes boundary lengths from 0 through 1025 bytes, destination
-offsets 0–3, guard bytes, key/nonce integrity, component state and counter
-updates, the RFC block vector, and deterministic randomized cases.
-Outputs were compared with the required OpenSSL reference.
-
-This is functional correctness evidence, not an extension of the formal
-memory-safety proof or a new physical-board timing measurement.
-The log and detailed report are under `docs/evidence/extended/`.
-
-## Extended safety validation — 2026-12-05
-
-Both entry points passed safety analysis for public lengths 0–1025, each with exit status zero and an explicit No Safety Violation result.
-
-The Jasmin implementation and original course configurations were unchanged. This extends the established length range under the documented checker assumptions and caller preconditions; it is not an unrestricted memory-safety or physical side-channel claim.
-
-Logs and input hashes are under `docs/evidence/extended-safety/`.
-
-## Repeated hardware benchmarks
-
-Ten consecutive runs of the unchanged source were recorded after one build
-and flash, at repository commit `d6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee`.
-Every run completed successfully. Each operation has ten 100-call batches.
-For 1024 bytes the mean is 24,860.598 cycles/call, median 24,860.52, sample
-standard deviation 0.164506, and range 24,860.52–24,860.92. All recorded batch
-averages meet the 25,000-cycle target. Individual-call worst-case timing and
-stack usage were not measured.
-
-The archived source, assembly, ELF and binary checksums matched their manifest;
-the source matched the software-validated baseline. Harness hashes matched the
-pinned files and documented benchmark transformations. Public logs, provenance,
-statistics and plot reproduction are in [benchmarks/](../benchmarks/README.md).
-The original archive is retained separately for binary artifact verification.
-This evidence supersedes the earlier single-run performance limitation.
-
-The missing libopencm3 generated-header issue was resolved before this session
-by building the STM32F4 library. Project hardware targets now perform that
-preparation before compiling the firmware; see [hardware-build.md](hardware-build.md).
-This wrapper ordering was checked with host fixtures; the ten measurements
-were made with the manually prepared library, before that wrapper was added.
+Earlier setup-stage statements that the wrappers or wider interval had not
+been run are superseded by these records. Recorded results remain tied to
+their inputs; documentation cleanup does not create new checker evidence.

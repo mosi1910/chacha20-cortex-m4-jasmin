@@ -37,8 +37,10 @@ register lifetimes and the optimization sequence.
 | Memory-safety checks | Both entry points passed | Original lengths 1–256 and extended lengths **0–1025**, under checker assumptions and caller preconditions; [report](docs/evidence/extended-safety/report.json) |
 | Hosted CI | Passed | Compilation, plain CT, reference tests, both QEMU suites and both safety ranges; [recorded run](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47579907154) |
 
-CI uses the pinned course Nix environment and external actions pinned to commit
-IDs. It retains verification artifacts and runs without a board. See
+Full CI uses the pinned course Nix environment and external actions pinned to
+commit IDs. It retains verification artifacts and runs without a board.
+Documentation-only pushes use a quick routing check; code, build and checker
+changes still select full verification. See
 [CI details](docs/ci.md), [test coverage](tests/README.md) and the
 [security model](docs/security.md). Tests provide functional evidence; the
 project does not claim an exhaustive proof of RFC correctness or resistance
@@ -140,6 +142,9 @@ to secret-dependent branches and addresses under the existing annotations and
 checker model. The safety result covers the configured lengths and assumptions,
 not arbitrary addresses or every possible 32-bit length. Full preconditions
 and side-channel limits are in [docs/security.md](docs/security.md).
+
+The [documentation index](docs/README.md) maps the repository layout and
+evidence locations.
 
 ## Attribution
 
