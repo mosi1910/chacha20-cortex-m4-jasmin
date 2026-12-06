@@ -16,6 +16,7 @@ and build commands. This index explains where the supporting material lives.
 | [Extended correctness](../tests/README.md) | 708-case OpenSSL differential suite and its separate QEMU firmware |
 | [Safety configurations](../verification/README.md) | Extended 0–1025 analysis and failure handling |
 | [Benchmarks](../benchmarks/README.md) | Ten-run measurement procedure, statistics, raw logs and plot generation |
+| [Releases](releases/README.md) | Snapshot notes and the full-CI requirement for publication |
 
 ## Directory roles
 
