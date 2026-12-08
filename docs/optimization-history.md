@@ -39,8 +39,11 @@ hardware. Early fused-output variants failed compilation or correctness tests;
 
 The exact `EXP23` source passed constant-time checking, the regular QEMU
 suite, all 708 extended QEMU cases, and both extended safety checks for public
-lengths 0–1,025 bytes. The STM32F407 evidence is a performance benchmark.
-A separate hardware correctness run for `EXP23` is not claimed.
+lengths 0–1,025 bytes. The exact `EXP23` source also passed the standard hardware correctness
+suite and 24 additional checks against OpenSSL on STM32F407. These cover
+lengths 1,023–1,025, output offsets 0–3, and both keystream entry points.
+The harness checks guard bytes and input integrity, and verifies the updated
+counter for the stateful entry point.
 
 The [evidence directory](evidence/exp23/) contains the final A/B/A board logs,
 test and checker output, and a SHA-256 manifest for the published source.
