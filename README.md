@@ -1,5 +1,15 @@
 # ChaCha20 IETF for ARM Cortex-M4
 
+## Sub-20,000-cycle result
+
+This version generates **1,024 bytes in 19,900.53 cycles (19.43 cycles/byte)**
+on an STM32F407 with a 4-byte-aligned output buffer. Exactly this size and
+alignment select the dedicated 16-block path. Earlier benchmark figures below
+describe the previous published version.
+
+See the [optimization history](docs/optimization-history.md) and
+[benchmark and verification logs](docs/evidence/exp23/).
+
 [![Build and Verify](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml/badge.svg)](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml)
 
 An optimized ChaCha20 IETF keystream implementation in **Jasmin 2025.06.3**,

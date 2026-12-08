@@ -1,0 +1,52 @@
+Prepared validation harness at <workspace>/chacha20-validation-20261205-184154/.course/ecsw-assignments-public
+Implementation SHA-256: 15bd8db6c8f8cefc278b8053320a680badf5093fa9c8f9141e0c18a74e5aca29
+Only the generated dependency checkout was updated.
+Reference: OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+PASS: OpenSSL mapping matches the supplied RFC 8439 vector
+make[1]: Entering directory '<workspace>/chacha20-validation-20261205-184154/tests/firmware'
+jasminc -arch arm-m4 -system linux -o <workspace>/chacha20-validation-20261205-184154/.build/extended/chacha20.s <workspace>/chacha20-validation-20261205-184154/src/chacha20.jazz
+warning: support of the ARMv7 architecture is experimental
+"<workspace>/chacha20-validation-20261205-184154/src/chacha20.jazz", line 1158 (40-41)
+warning: unused variable t.308
+"<workspace>/chacha20-validation-20261205-184154/src/chacha20.jazz", line 1734 (61-68)
+warning: unused variable msg_ptr.331
+arm-none-eabi-as -mthumb -mcpu=cortex-m4 -mfloat-abi=hard -mfpu=fpv4-sp-d16 <workspace>/chacha20-validation-20261205-184154/.build/extended/chacha20.s -o <workspace>/chacha20-validation-20261205-184154/.build/extended/chacha20.o
+  LD      <workspace>/chacha20-validation-20261205-184154/.build/extended/chacha20_extended.elf
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): in function `_close_r':
+closer.c:(.text._close_r+0xc): warning: _close is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): in function `_lseek_r':
+lseekr.c:(.text._lseek_r+0x10): warning: _lseek is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): in function `_read_r':
+readr.c:(.text._read_r+0x10): warning: _read is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): in function `_write_r':
+writer.c:(.text._write_r+0x10): warning: _write is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: warning: write.o: missing .note.GNU-stack section implies executable stack
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: NOTE: This behaviour is deprecated and will be removed in a future version of the linker
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: warning: <workspace>/chacha20-validation-20261205-184154/.build/extended/chacha20_extended.elf has a LOAD segment with RWX permissions
+  OBJCOPY <workspace>/chacha20-validation-20261205-184154/.build/extended/chacha20_extended.bin
+  OBJCOPY <workspace>/chacha20-validation-20261205-184154/.build/extended/chacha20_extended.hex
+   text	   data	    bss	    dec	    hex	filename
+  18224	     88	   3872	  22184	   56a8	<workspace>/chacha20-validation-20261205-184154/.build/extended/chacha20_extended.elf
+make[1]: Leaving directory '<workspace>/chacha20-validation-20261205-184154/tests/firmware'
+Reference: OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+PASS: OpenSSL mapping matches the supplied RFC 8439 vector
+Running 708 compiled-ARM cases, seed=8439
+PASS: 50/708 cases
+PASS: 100/708 cases
+PASS: 150/708 cases
+PASS: 200/708 cases
+PASS: 250/708 cases
+PASS: 300/708 cases
+PASS: 350/708 cases
+PASS: 400/708 cases
+PASS: 450/708 cases
+PASS: 500/708 cases
+PASS: 550/708 cases
+PASS: 600/708 cases
+PASS: 650/708 cases
+PASS: 700/708 cases
+PASS: All 708 extended correctness cases passed
