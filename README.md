@@ -1,86 +1,86 @@
 # ChaCha20 IETF for ARM Cortex-M4
 
-## Sub-20,000-cycle result
+[![Build and Verify](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml)
 
-This version generates **1,024 bytes in 19,900.53 cycles (19.43 cycles/byte)**
-on an STM32F407 with a 4-byte-aligned output buffer. Exactly this size and
-alignment select the dedicated 16-block path. Earlier benchmark figures below
-describe the previous published version.
+An optimized ChaCha20 IETF keystream implementation in **Jasmin 2025.06.3**
+for ARM Cortex-M4, developed for Engineering Cryptographic Software and tested
+on an STM32F407G-DISC1.
 
-See the [optimization history](docs/optimization-history.md) and
-[benchmark and verification logs](docs/evidence/exp23/).
-
-[![Build and Verify](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml/badge.svg)](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml)
-
-An optimized ChaCha20 IETF keystream implementation in **Jasmin 2025.06.3**,
-targeting ARM Cortex-M4. Developed from the Engineering Cryptographic Software
-course template, with reproducible builds, differential tests, checker results
-and measurements from an STM32F407G-DISC1.
-
-**1024 bytes: 24,860.598 cycles per call, or 24.278 cycles per byte.** This is
-the mean of ten 100-call hardware batches. Every recorded batch average meets
-the 25,000-cycle course target.
-
-## Implementation
-
-The cipher uses a 256-bit key, 96-bit nonce, 32-bit block counter and 20 rounds.
-Its aligned full-block core reduces register and memory overhead through:
-
-- Eight state words cached in registers, with the remaining words on the stack.
-- Rotations folded into ARM ADD/EOR operands and ten double rounds unrolled.
-- Feed-forward fused with output, using aligned word stores directly into the
-  caller's buffer.
-- A buffered byte-store path for unaligned destinations and final partial blocks.
-
-Length and alignment select public execution paths. Key-dependent words are
-processed with addition, XOR and fixed rotations. See the
-[implementation notes](docs/implementation.md) for instruction selection,
-register lifetimes and the optimization sequence.
-
-## Verification
-
-| Check | Recorded result | Scope and evidence |
-| --- | --- | --- |
-| Compilation and plain constant time | Passed | Jasmin `arm-m4`; existing information-flow annotations |
-| Course correctness tests | Passed in QEMU and on hardware | RFC vectors and randomized component/stream tests; [record](docs/verification.md) |
-| Extended differential tests | **708 cases passed** under QEMU | OpenSSL comparison, lengths through 1025 B, offsets 0–3, guards and counter updates; [report](docs/evidence/extended/report.json) |
-| Memory-safety checks | Both entry points passed | Original lengths 1–256 and extended lengths **0–1025**, under checker assumptions and caller preconditions; [report](docs/evidence/extended-safety/report.json) |
-| Hosted CI | Passed | Compilation, plain CT, reference tests, both QEMU suites and both safety ranges; [recorded run](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47579907154) |
-
-Full CI uses the pinned course Nix environment and external actions pinned to
-commit IDs. It retains verification artifacts and runs without a board.
-Documentation-only pushes use a quick routing check; code, build and checker
-changes still select full verification. See
-[CI details](docs/ci.md), [test coverage](tests/README.md) and the
-[security model](docs/security.md). Tests provide functional evidence; the
-project does not claim an exhaustive proof of RFC correctness or resistance
-to power, electromagnetic or fault attacks.
+**1,024 bytes in 19,900.53 cycles (19.43 cycles/byte)** with 4-byte-aligned
+output. This is a 19.95% reduction in cycles from the previous published
+baseline and meets the course target of 25,000 cycles.
 
 ## Performance
 
-STM32F407G-DISC1, aligned output. The pinned HAL selects a 24 MHz benchmark
-clock with zero flash wait states and measures elapsed cycles using SysTick.
-Each row summarizes ten consecutive batches of 100 calls after one build and
-flash. Harness timing overhead is included.
+Measured on STM32F407G-DISC1 with aligned output, using the course SysTick
+benchmark harness. The pinned HAL selects a 24 MHz clock with zero flash wait
+states. Harness timing overhead is included.
 
-| Keystream length | Mean cycles/call | Mean cycles/byte |
-| --- | ---: | ---: |
-| 64 B | 1,880.560 | 29.384 |
-| 128 B | 3,412.520 | 26.660 |
-| 256 B | 6,476.520 | 25.299 |
-| 1024 B | **24,860.598** | **24.278** |
+| Keystream length | Published baseline (cycles) | EXP23 (cycles) | EXP23 cycles/byte | Cycle reduction |
+| --- | ---: | ---: | ---: | ---: |
+| 64 B | 1,880.56 | 1,567.53 | 24.49 | 16.65% |
+| 128 B | 3,412.52 | 2,701.53 | 21.11 | 20.83% |
+| 256 B | 6,476.52 | 5,179.53 | 20.23 | 20.03% |
+| **1,024 B** | 24,860.60 | **19,900.53** | 19.43 | 19.95% |
 
-![Mean cycles per call and byte on STM32F407](benchmarks/performance.png)
+The baseline is the mean of ten 100-call batches. EXP23 values are from a
+100-call batch on the physical board. A same-session A/B/A comparison for the
+last optimization recorded **20,059.53 → 19,900.53 → 20,059.53 cycles** per
+1,024-byte call. These are batch averages, not individual-call worst-case bounds.
 
-For 1024 bytes, batch averages range from **24,860.52 to 24,860.92 cycles**.
-These are batch averages, not individual-call worst-case bounds. The standalone
-block uses a different path and averages 1,912.54 cycles. Unaligned and partial
-outputs are correctness-tested but have no timing bound from this session.
-Stack usage was not measured.
+The sub-20,000 result applies to exactly 1,024 bytes with 4-byte-aligned output.
+Other lengths and unaligned destinations are supported; no equivalent timing
+bound is claimed for them. The standalone block function increased from
+1,912.54 to 1,964.54 cycles. Stack usage was not measured.
 
-[Raw logs and methodology](benchmarks/README.md) ·
-[Batch measurements](benchmarks/analysis/batches.csv) ·
-[Summary statistics](benchmarks/analysis/summary.csv)
+[Optimization history](docs/optimization-history.md) ·
+[EXP23 hardware logs](docs/evidence/exp23/EXP23-board.txt) ·
+[A/B/A results](docs/evidence/exp23/results-1024.txt) ·
+[Historical benchmark analysis and methodology](benchmarks/README.md)
+
+## Implementation
+
+The cipher retains the IETF 256-bit key, 96-bit nonce, 32-bit block counter and
+all 20 rounds. The optimized full-block paths use:
+
+- Eight register-resident state words and selective forwarding between
+  quarter-rounds to reduce stack traffic.
+- Deferred rotations folded into ARM ADD/EOR operands and unrolled double rounds.
+- Precomputation of three counter-independent first-round column quarter-rounds
+  for aligned streams of at least 128 bytes.
+- Fused feed-forward and aligned word output, with fixed offsets and counter reuse.
+- Sixteen consecutive cached block calls for exactly 1,024 aligned bytes,
+  eliminating block-loop overhead.
+- A buffered byte-store fallback for unaligned destinations and partial blocks.
+
+Length and alignment select public execution paths. Key-dependent values are
+processed using addition, XOR and fixed rotations.
+
+[Optimization history](docs/optimization-history.md) ·
+[Source](src/chacha20.jazz)
+
+## Verification
+
+| Check | Recorded EXP23 result | Evidence |
+| --- | --- | --- |
+| Cortex-M4 compilation and plain constant time | Passed | [Full CI run](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48141526351) |
+| Course correctness tests | Passed in QEMU and on hardware | [QEMU](docs/evidence/exp23/qemu.txt), [board](docs/evidence/exp23/EXP23-board-correctness.txt) |
+| Extended differential tests | 708 cases passed | [OpenSSL comparison under QEMU](docs/evidence/exp23/test-extended-qemu.txt) |
+| Hardware boundary tests | 24 cases passed | [Lengths 1,023–1,025, offsets 0–3, both entry points](docs/evidence/exp23/EXP23-board-boundaries-38400.txt) |
+| Memory safety | Both entry points passed | [Original 1–256 B](docs/evidence/exp23/check-safety-1-256.txt), [extended 0–1,025 B](docs/evidence/exp23/check-safety-extended.txt) |
+| GitHub Actions | Passed | [Post-merge run](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48155138101) |
+
+Safety results apply under the checker assumptions and caller preconditions.
+Functional tests provide evidence of correctness, not an exhaustive proof.
+Plain constant-time checking does not establish resistance to power,
+electromagnetic or fault attacks.
+
+Full CI uses the pinned course Nix environment, retains verification artifacts
+and runs without a board. Documentation-only pushes use a quick routing check.
+
+[EXP23 evidence and source checksum](docs/evidence/exp23/) ·
+[CI details](docs/ci.md) · [Test coverage](tests/README.md) ·
+[Security model](docs/security.md)
 
 ## Build and reproduce
 
@@ -112,10 +112,16 @@ OpenSSL is the required independent oracle for the extended suite.
 `test-reference` checks the course Python model; the QEMU targets execute the
 compiled ARM implementation.
 
-To regenerate and test the recorded benchmark analysis without hardware:
+To regenerate and test the historical baseline benchmark analysis without hardware (the EXP23 measurements are preserved separately in the evidence directory):
 
 ```bash
 make benchmark-analysis && make test-benchmark-analysis
+```
+
+To verify that the published source matches the EXP23 checksum:
+
+```bash
+sha256sum -c docs/evidence/exp23/source.sha256
 ```
 
 The source is [src/chacha20.jazz](src/chacha20.jazz). Setup fetches the course
