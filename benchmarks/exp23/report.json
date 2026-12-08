@@ -1,0 +1,86 @@
+{
+  "session": {
+    "session": "EXP23-benchmarks-cxDzr9",
+    "repository_commit": "008b68132e72466dbae0d280f55a7ce4b3513a81",
+    "recorded_source_sha256": "15bd8db6c8f8cefc278b8053320a680badf5093fa9c8f9141e0c18a74e5aca29",
+    "uploaded_archive_sha256": "dc6c7cdc76dee3e5f185aa9e007ed264270dd82074e449914cb86732fcfe2907",
+    "batches": 10,
+    "calls_per_batch": 100,
+    "raw_log_sha256": {
+      "run-1.txt": "1622b2ac512873e520ab8fbed3b1cad6ece18624a59970d55f69b63524ede931",
+      "run-2.txt": "1622b2ac512873e520ab8fbed3b1cad6ece18624a59970d55f69b63524ede931",
+      "run-3.txt": "1622b2ac512873e520ab8fbed3b1cad6ece18624a59970d55f69b63524ede931",
+      "run-4.txt": "1622b2ac512873e520ab8fbed3b1cad6ece18624a59970d55f69b63524ede931",
+      "run-5.txt": "1622b2ac512873e520ab8fbed3b1cad6ece18624a59970d55f69b63524ede931",
+      "run-6.txt": "1622b2ac512873e520ab8fbed3b1cad6ece18624a59970d55f69b63524ede931",
+      "run-7.txt": "1622b2ac512873e520ab8fbed3b1cad6ece18624a59970d55f69b63524ede931",
+      "run-8.txt": "76eefc9ce2f4c51a4227b504b5bf304761ea5b702aa755c794d8a8a5c592536d",
+      "run-9.txt": "1622b2ac512873e520ab8fbed3b1cad6ece18624a59970d55f69b63524ede931",
+      "run-10.txt": "76eefc9ce2f4c51a4227b504b5bf304761ea5b702aa755c794d8a8a5c592536d"
+    },
+    "limitations": "Archive contains runner logs, recorded repository commit and source checksum only; no firmware binary/hash, compiler log, harness hashes or worktree status. Hardware execution not independently repeated."
+  },
+  "summary": [
+    {
+      "operation": "block",
+      "bytes_per_call": 64,
+      "batches": 10,
+      "calls_per_batch": 100,
+      "mean_cycles": 1964.54,
+      "median_cycles": 1964.54,
+      "sample_sd_cycles": 0,
+      "min_cycles": 1964.54,
+      "max_cycles": 1964.54,
+      "mean_cycles_per_byte": 30.6959375
+    },
+    {
+      "operation": "keystream",
+      "bytes_per_call": 64,
+      "batches": 10,
+      "calls_per_batch": 100,
+      "mean_cycles": 1567.53,
+      "median_cycles": 1567.53,
+      "sample_sd_cycles": 0,
+      "min_cycles": 1567.53,
+      "max_cycles": 1567.53,
+      "mean_cycles_per_byte": 24.49265625
+    },
+    {
+      "operation": "keystream",
+      "bytes_per_call": 128,
+      "batches": 10,
+      "calls_per_batch": 100,
+      "mean_cycles": 2701.53,
+      "median_cycles": 2701.53,
+      "sample_sd_cycles": 0,
+      "min_cycles": 2701.53,
+      "max_cycles": 2701.53,
+      "mean_cycles_per_byte": 21.105703125
+    },
+    {
+      "operation": "keystream",
+      "bytes_per_call": 256,
+      "batches": 10,
+      "calls_per_batch": 100,
+      "mean_cycles": 5179.53,
+      "median_cycles": 5179.53,
+      "sample_sd_cycles": 0,
+      "min_cycles": 5179.53,
+      "max_cycles": 5179.53,
+      "mean_cycles_per_byte": 20.2325390625
+    },
+    {
+      "operation": "keystream",
+      "bytes_per_call": 1024,
+      "batches": 10,
+      "calls_per_batch": 100,
+      "mean_cycles": 19900.606,
+      "median_cycles": 19900.53,
+      "sample_sd_cycles": 0.1602220681156274,
+      "min_cycles": 19900.53,
+      "max_cycles": 19900.91,
+      "mean_cycles_per_byte": 19.434185546875
+    }
+  ],
+  "interpretation": "Statistics describe batch averages, not individual-call timings."
+}

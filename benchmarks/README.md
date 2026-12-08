@@ -1,5 +1,11 @@
 # Hardware benchmark evidence
 
+## Current EXP23 results
+
+[EXP23 repeated benchmark](exp23/README.md): 19,900.606 cycles per 1,024-byte call, mean of ten 100-call batches; every batch average is below 20,000 cycles. See the [comparison chart](exp23/performance.svg) and [raw logs](exp23/raw/EXP23-benchmarks-cxDzr9/).
+
+## Historical baseline
+
 The recorded session is `raw/session-20261205-233724-3qyzPh/`: ten consecutive
 runs on the STM32F407G-DISC1, with 100 calls per operation in each run.
 One firmware image was built and flashed before all ten runs. The repository
@@ -49,7 +55,10 @@ Stack usage and maximum runtime RAM usage were **not measured**.
 From the repository root:
 
 ```bash
-make benchmark-analysis
+baseline_source=$(mktemp)
+git show d6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee:src/chacha20.jazz > "$baseline_source"
+python3 tools/analyze_benchmarks.py --source "$baseline_source"
+rm "$baseline_source"
 make test-benchmark-analysis
 ```
 

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-label="Baseline and EXP23 mean cycles by output length">
+<rect width="760" height="420" fill="#ffffff"/>
+<g font-family="Arial,sans-serif" fill="#172334">
+<text x="380" y="30" text-anchor="middle" font-size="18" font-weight="bold">ChaCha20 IETF on STM32F407</text>
+<text x="380" y="50" text-anchor="middle" font-size="12">Mean of ten 100-call batches per length · aligned output</text>
+<rect x="260" y="65" width="13" height="13" fill="#8996a5"/><text x="280" y="76" font-size="12">Baseline</text><rect x="378" y="65" width="13" height="13" fill="#245b87"/><text x="398" y="76" font-size="12">EXP23</text>
+<line x1="80" y1="340" x2="730" y2="340" stroke="#dce2e8"/><text x="70" y="344" text-anchor="end" font-size="11">0</text>
+<line x1="80" y1="294" x2="730" y2="294" stroke="#dce2e8"/><text x="70" y="298" text-anchor="end" font-size="11">5,000</text>
+<line x1="80" y1="248" x2="730" y2="248" stroke="#dce2e8"/><text x="70" y="252" text-anchor="end" font-size="11">10,000</text>
+<line x1="80" y1="202" x2="730" y2="202" stroke="#dce2e8"/><text x="70" y="206" text-anchor="end" font-size="11">15,000</text>
+<line x1="80" y1="156" x2="730" y2="156" stroke="#dce2e8"/><text x="70" y="160" text-anchor="end" font-size="11">20,000</text>
+<line x1="80" y1="110" x2="730" y2="110" stroke="#dce2e8"/><text x="70" y="114" text-anchor="end" font-size="11">25,000</text>
+<rect x="113" y="322.698848" width="42" height="17.301152" fill="#8996a5"/><text x="134" y="316.698848" text-anchor="middle" font-size="10">1,881</text>
+<rect x="165" y="325.578724" width="42" height="14.421275999999999" fill="#245b87"/><text x="186" y="319.578724" text-anchor="middle" font-size="10">1,568</text>
+<text x="160" y="361" text-anchor="middle" font-size="12">64 B</text>
+<rect x="273" y="308.604816" width="42" height="31.395184" fill="#8996a5"/><text x="294" y="302.604816" text-anchor="middle" font-size="10">3,413</text>
+<rect x="325" y="315.145924" width="42" height="24.854076000000003" fill="#245b87"/><text x="346" y="309.145924" text-anchor="middle" font-size="10">2,702</text>
+<text x="320" y="361" text-anchor="middle" font-size="12">128 B</text>
+<rect x="433" y="280.416016" width="42" height="59.58398400000001" fill="#8996a5"/><text x="454" y="274.416016" text-anchor="middle" font-size="10">6,477</text>
+<rect x="485" y="292.348324" width="42" height="47.651675999999995" fill="#245b87"/><text x="506" y="286.348324" text-anchor="middle" font-size="10">5,180</text>
+<text x="480" y="361" text-anchor="middle" font-size="12">256 B</text>
+<rect x="593" y="111.28249840000001" width="42" height="228.7175016" fill="#8996a5"/><text x="614" y="105.28249840000001" text-anchor="middle" font-size="10">24,861</text>
+<rect x="645" y="156.9144248" width="42" height="183.0855752" fill="#245b87"/><text x="666" y="150.9144248" text-anchor="middle" font-size="10">19,901</text>
+<text x="640" y="361" text-anchor="middle" font-size="12">1024 B</text>
+<text x="405" y="389" text-anchor="middle" font-size="12">Output length</text><text x="17" y="225" text-anchor="middle" transform="rotate(-90 17 225)" font-size="12">Cycles per call</text></g></svg>

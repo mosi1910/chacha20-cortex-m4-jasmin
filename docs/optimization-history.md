@@ -26,6 +26,14 @@ The overall reduction from the published baseline is **4,959.99 cycles
 **20,059.53** both before and after the candidate, which measured **19,900.53**.
 That comparison measures **159 cycles (0.79%)** of improvement at the final step.
 
+## Repeated EXP23 measurement
+
+The subsequent ten-batch session measured a mean of 19,900.606 cycles per
+1,024-byte call (range 19,900.53–19,900.91; sample SD 0.160222). All ten batch
+averages were below 20,000 cycles. This session is independent of the historical
+milestone table and final A/B/A comparison. See the
+[repeated benchmark results](../benchmarks/exp23/README.md).
+
 ## Experiments not adopted
 
 Register caching and broader stack-access changes in `EXP14C` reduced the

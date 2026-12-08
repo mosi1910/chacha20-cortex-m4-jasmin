@@ -6,7 +6,7 @@ An optimized ChaCha20 IETF keystream implementation in **Jasmin 2025.06.3**
 for ARM Cortex-M4, developed for Engineering Cryptographic Software and tested
 on an STM32F407G-DISC1.
 
-**1,024 bytes in 19,900.53 cycles (19.43 cycles/byte)** with 4-byte-aligned
+**1,024 bytes in 19,900.606 cycles (19.43 cycles/byte)** with 4-byte-aligned
 output. This is a 19.95% reduction in cycles from the previous published
 baseline and meets the course target of 25,000 cycles.
 
@@ -21,10 +21,11 @@ states. Harness timing overhead is included.
 | 64 B | 1,880.56 | 1,567.53 | 24.49 | 16.65% |
 | 128 B | 3,412.52 | 2,701.53 | 21.11 | 20.83% |
 | 256 B | 6,476.52 | 5,179.53 | 20.23 | 20.03% |
-| **1,024 B** | 24,860.60 | **19,900.53** | 19.43 | 19.95% |
+| **1,024 B** | 24,860.60 | **19,900.61** | 19.43 | 19.95% |
 
-The baseline is the mean of ten 100-call batches. EXP23 values are from a
-100-call batch on the physical board. A same-session A/B/A comparison for the
+Both versions are summarized over ten 100-call batches per operation.
+All ten EXP23 1,024-byte batch averages are below 20,000 cycles
+(range 19,900.53–19,900.91; sample SD 0.160222 cycles). A same-session A/B/A comparison for the
 last optimization recorded **20,059.53 → 19,900.53 → 20,059.53 cycles** per
 1,024-byte call. These are batch averages, not individual-call worst-case bounds.
 
@@ -36,7 +37,10 @@ bound is claimed for them. The standalone block function increased from
 [Optimization history](docs/optimization-history.md) ·
 [EXP23 hardware logs](docs/evidence/exp23/EXP23-board.txt) ·
 [A/B/A results](docs/evidence/exp23/results-1024.txt) ·
+[Repeated EXP23 results and raw logs](benchmarks/exp23/README.md) ·
 [Historical benchmark analysis and methodology](benchmarks/README.md)
+
+![Baseline vs EXP23 mean cycles](benchmarks/exp23/performance.svg)
 
 ## Implementation
 
@@ -112,11 +116,18 @@ OpenSSL is the required independent oracle for the extended suite.
 `test-reference` checks the course Python model; the QEMU targets execute the
 compiled ARM implementation.
 
-To regenerate and test the historical baseline benchmark analysis without hardware (the EXP23 measurements are preserved separately in the evidence directory):
+The historical analyzer expects the original measured source. To regenerate
+its baseline analysis after the EXP23 merge, use the historical source snapshot:
 
 ```bash
-make benchmark-analysis && make test-benchmark-analysis
+baseline_source=$(mktemp)
+git show d6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee:src/chacha20.jazz > "$baseline_source"
+python3 tools/analyze_benchmarks.py --source "$baseline_source"
+rm "$baseline_source"
+make test-benchmark-analysis
 ```
+
+The [EXP23 repeated benchmark](benchmarks/exp23/README.md) is archived separately.
 
 To verify that the published source matches the EXP23 checksum:
 
