@@ -1,0 +1,72 @@
+Running Jasmin safety checker...
+  Checking crypto_stream_chacha20_ietf...
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: src/checker_config_crypto_stream_chacha20_ietf.json
+"src/chacha20.jazz", line 1158 (40-41)
+warning: unused variable t.308
+"src/chacha20.jazz", line 1734 (61-68)
+warning: unused variable msg_ptr.331
+Checker configuration parameters:
+{ "input_range": { "ct_len": { "min": "1", "max": "256" } } }
+
+Analyzing function crypto_stream_chacha20_ietf
+Warnings:
+  Input variable [ct_len] assumed to be initially in [1; 256]
+
+
+
+
+*** No Safety Violation
+
+Memory ranges:
+  mem_ct_ptr: [0; 256]
+  mem_nonce_ptr: [0; 0]
+  mem_sk_ptr: [0; 0]
+  mem_ct_len: [0; 0]
+
+* Rel:
+{mem_ct_ptr ≥ 0, inv_ct_ptr ≥ 0, inv_ct_len ≥ 1, inv_ct_len ≥ mem_ct_ptr, inv_ct_ptr ≤ 4294967295, inv_ct_len ≤ 256, mem_nonce_ptr = 0, mem_ct_len = 0, mem_sk_ptr = 0}
+mem_ct_len ∊ [0; 0]
+mem_ct_ptr ∊ [0; 256]
+mem_nonce_ptr ∊ [0; 0]
+mem_sk_ptr ∊ [0; 0]
+
+
+
+  ✓ crypto_stream_chacha20_ietf passed
+  Checking test_chacha20_encrypt_bytes...
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: src/checker_config_test_chacha20_encrypt_bytes.json
+"src/chacha20.jazz", line 1158 (40-41)
+warning: unused variable t.308
+"src/chacha20.jazz", line 1734 (61-68)
+warning: unused variable msg_ptr.331
+Checker configuration parameters:
+{ "input_range": { "msg_len": { "min": "1", "max": "256" } } }
+
+Analyzing function test_chacha20_encrypt_bytes
+Warnings:
+  Input variable [msg_len] assumed to be initially in [1; 256]
+
+
+
+
+*** No Safety Violation
+
+Memory ranges:
+  mem_state_ptr: [0; 0]
+  mem_msg_ptr: [0; 0]
+  mem_ct_ptr: [0; 256]
+  mem_msg_len: [0; 0]
+
+* Rel:
+{inv_msg_ptr ≥ 0, inv_ct_ptr ≥ 0, inv_msg_len ≥ 1, mem_ct_ptr ≥ 0, inv_msg_len ≥ mem_ct_ptr, inv_msg_ptr ≤ 4294967295, inv_ct_ptr ≤ 4294967295, inv_msg_len ≤ 256, mem_msg_ptr = 0, mem_msg_len = 0, mem_state_ptr = 0}
+mem_ct_ptr ∊ [0; 256]
+mem_msg_len ∊ [0; 0]
+mem_msg_ptr ∊ [0; 0]
+mem_state_ptr ∊ [0; 0]
+
+
+
+  ✓ test_chacha20_encrypt_bytes passed
+✓ All safety checks passed!

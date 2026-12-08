@@ -1,0 +1,101 @@
+  CC      src/main.c
+  JASMINC src/chacha20.jazz
+warning: support of the ARMv7 architecture is experimental
+"src/chacha20.jazz", line 1158 (40-41)
+warning: unused variable t.308
+"src/chacha20.jazz", line 1734 (61-68)
+warning: unused variable msg_ptr.331
+  AS      src/chacha20.s
+  CC      ../common/hal/hal.c
+  LD      build/chacha20.elf
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): in function `_close_r':
+closer.c:(.text._close_r+0xc): warning: _close is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): in function `_lseek_r':
+lseekr.c:(.text._lseek_r+0x10): warning: _lseek is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): in function `_read_r':
+readr.c:(.text._read_r+0x10): warning: _read is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): in function `_write_r':
+writer.c:(.text._write_r+0x10): warning: _write is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: warning: write.o: missing .note.GNU-stack section implies executable stack
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: NOTE: This behaviour is deprecated and will be removed in a future version of the linker
+  OBJCOPY build/chacha20.bin
+Flashing build/chacha20.bin...
+openocd  -f board/stm32f4discovery.cfg \
+	-c "init" \
+	-c "reset init" \
+	-c "flash write_image erase build/chacha20.bin 0x08000000" \
+	-c "reset run" \
+	-c "shutdown"
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+srst_only separate srst_nogate srst_open_drain connect_deassert_srst
+
+Info : clock speed 2000 kHz
+Info : STLINK V2J37M26 (API v2) VID:PID 0483:374B
+Info : Target voltage: 2.894451
+Info : [stm32f4x.cpu] Cortex-M4 r0p1 processor detected
+Info : [stm32f4x.cpu] target has 6 breakpoints, 4 watchpoints
+Info : starting gdb server for stm32f4x.cpu on 3333
+Info : Listening on port 3333 for gdb connections
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+[stm32f4x.cpu] halted due to debug-request, current mode: Thread
+xPSR: 0x01000000 pc: 0x08003a78 msp: 0x20020000
+Info : Unable to match requested speed 8000 kHz, using 4000 kHz
+Info : Unable to match requested speed 8000 kHz, using 4000 kHz
+Info : device id = 0x100f6413
+Info : flash size = 1024 KiB
+auto erase enabled
+wrote 32768 bytes from file build/chacha20.bin in 1.266646s (25.264 KiB/s)
+
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+shutdown command invoked
+Running board benchmarks...
+Connected to board
+============================================================
+ChaCha20 Board Benchmark
+============================================================
+
+--- ChaCha20 Block Benchmark ---
+
+Benchmarking 100 ChaCha20 blocks...
+Total cycles: 196454
+Cycles per block: 1964.54
+
+--- Keystream Generation Benchmarks ---
+
+Benchmarking 100 keystream generations (64 bytes each)...
+Total cycles: 156753
+Cycles per keystream call: 1567.53
+Blocks needed per call: 1
+Cycles per block (estimated): 1567.53
+
+Benchmarking 100 keystream generations (128 bytes each)...
+Total cycles: 269953
+Cycles per keystream call: 2699.53
+Blocks needed per call: 2
+Cycles per block (estimated): 1349.77
+
+Benchmarking 100 keystream generations (256 bytes each)...
+Total cycles: 517953
+Cycles per keystream call: 5179.53
+Blocks needed per call: 4
+Cycles per block (estimated): 1294.88
+
+Benchmarking 100 keystream generations (1024 bytes each)...
+Total cycles: 2005953
+Cycles per keystream call: 20059.53
+Blocks needed per call: 16
+Cycles per block (estimated): 1253.72
+
+============================================================
+PASS: All benchmarks completed successfully!
+============================================================

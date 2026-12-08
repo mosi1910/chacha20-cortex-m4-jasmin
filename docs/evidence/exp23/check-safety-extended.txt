@@ -1,0 +1,75 @@
+
+Checking crypto_stream_chacha20_ietf: public length 0–1025
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: <workspace>/chacha20-validation-20261205-184154/verification/configs/crypto_stream_0_1025.json
+"<workspace>/chacha20-validation-20261205-184154/src/chacha20.jazz", line 1158 (40-41)
+warning: unused variable t.308
+"<workspace>/chacha20-validation-20261205-184154/src/chacha20.jazz", line 1734 (61-68)
+warning: unused variable msg_ptr.331
+Checker configuration parameters:
+{ "input_range": { "ct_len": { "min": "0", "max": "1025" } } }
+
+Analyzing function crypto_stream_chacha20_ietf
+Warnings:
+  Input variable [ct_len] assumed to be initially in [0; 1025]
+
+
+
+
+*** No Safety Violation
+
+Memory ranges:
+  mem_ct_ptr: [0; 1025]
+  mem_nonce_ptr: [0; 0]
+  mem_sk_ptr: [0; 0]
+  mem_ct_len: [0; 0]
+
+* Rel:
+{mem_ct_ptr ≥ 0, inv_ct_ptr ≥ 0, inv_ct_len ≥ mem_ct_ptr, inv_ct_len ≤ 1025, inv_ct_ptr ≤ 4294967295, mem_nonce_ptr = 0, mem_ct_len = 0, mem_sk_ptr = 0}
+mem_ct_len ∊ [0; 0]
+mem_ct_ptr ∊ [0; 1025]
+mem_nonce_ptr ∊ [0; 0]
+mem_sk_ptr ∊ [0; 0]
+
+
+
+Result: crypto_stream_chacha20_ietf: passed (exit 0)
+
+Checking test_chacha20_encrypt_bytes: public length 0–1025
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: <workspace>/chacha20-validation-20261205-184154/verification/configs/encrypt_bytes_0_1025.json
+"<workspace>/chacha20-validation-20261205-184154/src/chacha20.jazz", line 1158 (40-41)
+warning: unused variable t.308
+"<workspace>/chacha20-validation-20261205-184154/src/chacha20.jazz", line 1734 (61-68)
+warning: unused variable msg_ptr.331
+Checker configuration parameters:
+{ "input_range": { "msg_len": { "min": "0", "max": "1025" } } }
+
+Analyzing function test_chacha20_encrypt_bytes
+Warnings:
+  Input variable [msg_len] assumed to be initially in [0; 1025]
+
+
+
+
+*** No Safety Violation
+
+Memory ranges:
+  mem_state_ptr: [0; 0]
+  mem_msg_ptr: [0; 0]
+  mem_ct_ptr: [0; 1025]
+  mem_msg_len: [0; 0]
+
+* Rel:
+{inv_ct_ptr ≥ 0, inv_msg_ptr ≥ 0, mem_ct_ptr ≥ 0, inv_msg_len ≥ mem_ct_ptr, inv_msg_ptr ≤ 4294967295, inv_msg_len ≤ 1025, inv_ct_ptr ≤ 4294967295, mem_msg_len = 0, mem_msg_ptr = 0, mem_state_ptr = 0}
+mem_ct_ptr ∊ [0; 1025]
+mem_msg_len ∊ [0; 0]
+mem_msg_ptr ∊ [0; 0]
+mem_state_ptr ∊ [0; 0]
+
+
+
+Result: test_chacha20_encrypt_bytes: passed (exit 0)
+
+PASS: Both extended safety checks passed for lengths 0–1025
+Report: <workspace>/chacha20-validation-20261205-184154/.logs/security/extended-safety/report.json
