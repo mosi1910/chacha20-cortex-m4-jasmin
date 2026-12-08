@@ -55,10 +55,7 @@ Stack usage and maximum runtime RAM usage were **not measured**.
 From the repository root:
 
 ```bash
-baseline_source=$(mktemp)
-git show d6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee:src/chacha20.jazz > "$baseline_source"
-python3 tools/analyze_benchmarks.py --source "$baseline_source"
-rm "$baseline_source"
+make benchmark-analysis
 make test-benchmark-analysis
 ```
 
@@ -103,7 +100,7 @@ also checked against the pinned course files and documented benchmark changes.
 The full archive additionally contains the generated assembly, ELF, binary,
 source snapshot, build/flash log and preparation output. Retain that archive
 locally; this public evidence directory does not redistribute those artifacts
-or the course C source. The analysis tool checks the public evidence and current
+or the course C source. The analysis tool checks the public evidence and pinned historical
 source; it cannot recheck omitted binary artifacts without the original archive.
 Checksums establish file identity, not an independent hardware measurement.
 

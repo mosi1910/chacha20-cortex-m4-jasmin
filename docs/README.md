@@ -15,7 +15,8 @@ and build commands. This index explains where the supporting material lives.
 | [Hardware builds](hardware-build.md) | libopencm3 preparation, platform mapping and flashing commands |
 | [Extended correctness](../tests/README.md) | 708-case OpenSSL differential suite and its separate QEMU firmware |
 | [Safety configurations](../verification/README.md) | Extended 0–1025 analysis and failure handling |
-| [Benchmarks](../benchmarks/README.md) | Ten-run measurement procedure, statistics, raw logs and plot generation |
+| [Benchmarks](../benchmarks/README.md) | Historical and current ten-run measurements, raw logs and methodology |
+| [EXP23 optimization history](optimization-history.md) | Successful milestones, rejected experiments and final A/B/A comparison |
 | [Releases](releases/README.md) | Snapshot notes and the full-CI requirement for publication |
 
 ## Directory roles
@@ -26,7 +27,8 @@ and build commands. This index explains where the supporting material lives.
 | `tests/` | Extended correctness runner and test-only C firmware |
 | `verification/` | Additional safety-checker configurations |
 | `tools/` | Dependency preparation, analysis and CI routing; host tests in `tools/tests/` |
-| `benchmarks/raw/` | Recorded hardware logs and provenance metadata |
+| `benchmarks/raw/` | Historical v1.0.0 hardware logs and provenance metadata |
+| `benchmarks/exp23/` | Current EXP23 repeated logs, statistics and comparison chart |
 | `benchmarks/analysis/` | Statistics regenerated from those recorded logs |
 | `docs/evidence/` | Saved software-check logs and reports |
 | `.github/workflows/` | Hosted verification workflow |
@@ -38,15 +40,17 @@ The original course harness is fetched at the revision in
 
 ## Reading the evidence
 
-The checked source SHA-256 is
+The current checked EXP23 source SHA-256 is
+`15bd8db6c8f8cefc278b8053320a680badf5093fa9c8f9141e0c18a74e5aca29`. The historical v1.0.0 source SHA-256 is
 `d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84`.
 Compare source and configuration hashes when relating results across commits;
 a documentation-only commit need not produce a new firmware measurement.
 
-[Clean-clone logs](evidence/clean-clone/),
+[EXP23 verification logs](evidence/exp23/) and [repeated hardware measurements](../benchmarks/exp23/README.md) document the current source.
+Historical [clean-clone logs](evidence/clean-clone/),
 [extended correctness evidence](evidence/extended/) and
 [extended safety evidence](evidence/extended-safety/) cover separate checks.
-[Benchmark provenance](../benchmarks/raw/session-20261205-233724-3qyzPh/session.json)
+[Historical benchmark provenance](../benchmarks/raw/session-20261205-233724-3qyzPh/session.json)
 identifies the measured source, firmware, harness and repository revision.
 These are recorded results with stated scope, not signed attestations or an
 unrestricted security guarantee.

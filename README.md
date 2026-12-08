@@ -116,14 +116,11 @@ OpenSSL is the required independent oracle for the extended suite.
 `test-reference` checks the course Python model; the QEMU targets execute the
 compiled ARM implementation.
 
-The historical analyzer expects the original measured source. To regenerate
-its baseline analysis after the EXP23 merge, use the historical source snapshot:
+The historical analyzer retrieves its measured source from the pinned v1.0.0
+Git revision. Use a full clone containing that commit to regenerate its analysis:
 
 ```bash
-baseline_source=$(mktemp)
-git show d6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee:src/chacha20.jazz > "$baseline_source"
-python3 tools/analyze_benchmarks.py --source "$baseline_source"
-rm "$baseline_source"
+make benchmark-analysis
 make test-benchmark-analysis
 ```
 

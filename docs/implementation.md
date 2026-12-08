@@ -7,19 +7,22 @@ words, one counter word, and three nonce words. The block function performs
 ten column/diagonal double rounds, adds the original state modulo 2^32, and
 serializes the result.
 
-Key setup decodes the key byte by byte. IV setup sets the counter to zero and
-decodes the 12-byte nonce. The stream function increments state word 12 after
+Key setup reads eight little-endian words from the key; IV setup sets the
+counter to zero and reads three little-endian nonce words. EXP23 uses typed
+word accesses at fixed byte offsets. The stream function increments state word 12 after
 each generated block, including a partial final block. It follows the supplied
 interface's 32-bit arithmetic; it does not provide counter-exhaustion errors.
 
 The course `encrypt_bytes` entry point emits keystream rather than XORing a
 message. This naming is retained to preserve the original ABI and tests.
 
-## Two output paths
+## Output paths
 
 | Condition | Path | Output |
 | --- | --- | --- |
-| Public destination address divisible by four; at least 64 bytes remain | `chacha20_block_words` | Sixteen aligned 32-bit stores directly to the caller |
+| Aligned output; request of 64–127 bytes | `chacha20_block_words` | Aligned full-block stores; byte fallback for any tail |
+| Aligned output; request of at least 128 bytes | `chacha20_precompute` and `chacha20_block_words_cached` | Reuse three counter-independent initial quarter-rounds; full blocks via loop and tail via fallback |
+| Aligned output; exactly 1,024 bytes | Sixteen calls to `chacha20_block_words_cached` | Straight-line full-block path without the block loop |
 | Unaligned destination, or a final short block | `chacha20_block` and buffer copy | Byte stores for exactly the requested number of bytes |
 
 The address alignment and remaining length are public. The branch selecting
@@ -28,8 +31,9 @@ these paths does not depend on key bytes or intermediate state words.
 ## Register allocation
 
 The aligned core retains words 0–7 in eight Jasmin `reg u32` variables. Words
-8–15 occupy an eight-word stack array. Each quarterround loads the needed
-remaining words into scratch registers and writes them back afterward.
+8–15 occupy an eight-word stack array. Quarter-round scheduling forwards selected words across round boundaries,
+avoiding some stack round trips. The cached core loads initial words at first
+use and fuses final diagonal groups with output.
 The output pointer is saved to a stack slot during the round core to reduce
 register pressure. Initial cached words are loaded directly from the input;
 their final values go directly into feed-forward and output.
@@ -45,10 +49,12 @@ Jasmin's `>>r` denotes a 32-bit rotate right. The ChaCha left rotations by
 16, 12, 8, and 7 correspond to right rotations by 16, 20, 24, and 25.
 
 The optimized quarterround delays materializing rotated values so the compiler
-can emit immediate-ROR second operands on ARM ADD/EOR instructions. The
-observed lowering uses four ADDs, four EORs, and two standalone RORs per
-quarterround. Three ADDs and two EORs carry folded ROR operands. Across 80
-quarterrounds, this gives 400 folded rotations and 160 standalone rotations.
+can emit immediate-ROR second operands on ARM ADD/EOR instructions. The standalone quarter-round uses four ADDs, four EORs and two standalone
+RORs in the observed historical lowering. EXP23's internal variants leave
+final rotations of b and d pending, fold them into subsequent operands, and
+fold the last rotations into feed-forward. The cached path also skips three
+precomputed quarter-rounds per block. The historical instruction counts do
+not describe the new core.
 
 Memory operations use LDR/STR for aligned words and byte loads/stores for the
 buffered interface. Public loops and tests use comparisons and branches. The
@@ -68,9 +74,13 @@ implementation does not rely on multiplication or UMAAL/UMLAL intrinsics.
 | 8 | Fuse register initialization and final feed-forward | Redundant transfers through the working array |
 | 9 | Make fixed initialization and buffered accesses explicit | Safety-checker uncertainty about initialization and bounds |
 
-The initial reported standalone block cost was 3299.56 cycles. The final
-standalone block cost was 1912.54 cycles. A 1024-byte result was not measured
-for that initial baseline, so no measured end-to-end speedup ratio is claimed.
+The table above describes the first published implementation. Subsequent
+EXP23 improvements and rejected experiments are recorded in the
+[optimization history](optimization-history.md). The standalone block cost
+was initially 3299.56 cycles, 1912.54 cycles in v1.0.0, and 1964.54 cycles in
+EXP23. Streaming uses a different core: the repeated 1,024-byte mean fell from
+24,860.598 to 19,900.606 cycles. No end-to-end ratio against the earlier
+unmeasured 3299.56-cycle development version is claimed.
 
 ## Constant-time argument
 

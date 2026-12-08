@@ -1,28 +1,24 @@
 # Verification record
 
-This page summarizes established results for the unchanged Jasmin source:
+Current EXP23 source SHA-256:
 
 ```text
-SHA-256: d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84
+15bd8db6c8f8cefc278b8053320a680badf5093fa9c8f9141e0c18a74e5aca29
 ```
 
-Native development used Kali, Jasmin 2025.06.3, ARM GCC 13.3, QEMU, OpenOCD and
-an STM32F407G-DISC1. Hosted software checks used the pinned course environment
-on GitHub Actions. Physical-board results were supplied by the author; no
-physical board was operated by ChatGPT.
+Native development used Kali, Jasmin 2025.06.3, ARM GCC 13.3, QEMU, OpenOCD and STM32F407G-DISC1. Hosted software checks use the pinned course environment. Physical-board evidence was supplied by the author.
 
-## Current results
+## Current EXP23 results
 
-| Property | Established result | Evidence and scope |
+| Property | Result | Evidence |
 | --- | --- | --- |
-| Compilation | Passed for `arm-m4` | [Clean-clone compilation](evidence/clean-clone/compile.txt) and hosted CI |
-| Plain constant time | Passed under the existing annotations | [Checker log](evidence/clean-clone/check-ct.txt); [security model](security.md) |
-| Course functional tests | QEMU and physical-board suites passed | [QEMU log](evidence/clean-clone/test-qemu.txt); board result recorded during development |
-| Independent differential tests | All 708 cases passed under QEMU | [Log](evidence/extended/output.txt) and [report](evidence/extended/report.json) |
-| Original memory-safety checks | Both entry points passed for lengths 1–256 | [Original checker log](evidence/clean-clone/check-safety.txt) |
-| Extended memory-safety checks | Both entry points passed for lengths 0–1025 | [Extended report](evidence/extended-safety/report.json) and full per-entry logs |
-| Hardware performance | Ten 100-call batches per operation completed | [Raw session](../benchmarks/raw/session-20261205-233724-3qyzPh/) and [summary](../benchmarks/analysis/summary.csv) |
-| Hosted full verification | All configured checks passed | [Recorded run 47579907154](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47579907154) |
+| Compilation and plain constant time | Passed | [Full post-merge CI](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48155138101), [CT log](evidence/exp23/ct.txt) |
+| Course correctness | Passed in QEMU and on hardware | [QEMU](evidence/exp23/qemu.txt), [board](evidence/exp23/EXP23-board-correctness.txt) |
+| Differential tests | All 708 passed under QEMU | [OpenSSL comparison](evidence/exp23/test-extended-qemu.txt) |
+| Hardware boundary correctness | All 24 passed | [Lengths 1023–1025, offsets 0–3, both streaming entry points](evidence/exp23/EXP23-board-boundaries-38400.txt) |
+| Original memory safety | Both entry points passed, 1–256 | [Checker log](evidence/exp23/check-safety-1-256.txt) |
+| Extended memory safety | Both entry points passed, 0–1025 | [Checker log](evidence/exp23/check-safety-extended.txt) |
+| Hardware performance | Ten 100-call batches per operation; all 1024-byte averages below 20,000 cycles | [Repeated results](../benchmarks/exp23/README.md) |
 
 ## Correctness and information flow
 
@@ -57,11 +53,23 @@ every possible 32-bit length. The experimental-ARM and unused-`msg_ptr`
 warnings were nonfatal. A possible safety violation is an obligation to
 investigate, not automatically a demonstrated vulnerability.
 
-## Hardware performance
+## Current hardware performance
+
+| Statistic, 1024 B | Cycles/call |
+| --- | ---: |
+| Mean | 19,900.606 |
+| Median | 19,900.53 |
+| Sample standard deviation | 0.160222 |
+| Minimum batch average | 19,900.53 |
+| Maximum batch average | 19,900.91 |
+
+The repeated session records repository commit `008b68132e72466dbae0d280f55a7ce4b3513a81` and the EXP23 source checksum. Its archive does not contain firmware hashes, compiler logs, harness hashes or worktree status. The earlier A/B/A benchmark is preserved separately in [EXP23 evidence](evidence/exp23/). The 1024-byte timing applies to aligned output only and does not establish an individual-call worst-case bound. Stack usage was not measured.
+
+## Historical v1.0.0 hardware performance
 
 At measured repository commit
 `d6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee`, ten consecutive runs used one
-flashed firmware image and the source hash above. Each operation has ten
+flashed firmware image and the historical source hash `d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84`. Each operation has ten
 100-call batch totals. For 1024 bytes:
 
 | Statistic | Cycles/call |
@@ -88,36 +96,12 @@ it is not an extra sample in this ten-run session.
 
 ## Hosted CI and board preparation
 
-Recorded full CI successes include
-[47560723724](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47560723724)
-and [47579907154](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47579907154).
-They cover compilation, plain CT, course reference tests, both QEMU suites
-and both safety ranges. Hardware tests and timings are separate.
-Check the Actions page for later results; these links identify specific runs.
+EXP23 full verification passed in [run 48141526351](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48141526351) and [post-merge run 48155138101](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48155138101). Full CI covers compilation, plain CT, reference tests, both QEMU suites and both safety ranges. Hardware tests and timings are separate. A successful documentation-only run is not a fresh native checker pass; see [CI behavior](ci.md) and [hardware build notes](hardware-build.md).
 
-The new documentation-only CI routing has local unit and Git-fixture checks;
-its first hosted execution is a separate validation step. A quick successful
-documentation run means the existing source was unchanged, not that every
-native checker ran again. See [CI behavior](ci.md).
+## Historical validation milestones
 
-The board library was prepared manually before the ten-run timing session.
-The project's later `make prepare-board PLATFORM=stm32f4discovery` wrapper
-also completed successfully on the author's machine without flashing. That
-build-only run reused the prepared library; it was not another measurement
-or a fresh-checkout board test. See [hardware build notes](hardware-build.md).
+- [Clean clone](evidence/clean-clone/), [extended correctness](evidence/extended/) and [extended safety](evidence/extended-safety/) cover the first published source, SHA-256 `d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84`.
+- [EXP23 evidence](evidence/exp23/) covers the optimized source and its boundary tests and A/B/A measurement.
+- [Repeated EXP23 results](../benchmarks/exp23/README.md) cover ten further 100-call batches per operation.
 
-## Validation milestones
-
-- **2026-12-05, clean clone:** compilation, plain CT, course reference tests,
-  QEMU and both original 1–256 safety checks passed through the standalone
-  project wrappers. [Logs and tested commit](evidence/clean-clone/).
-- **2026-12-05, extended correctness:** all 708 compiled-ARM cases passed with
-  exit status zero. [Evidence](evidence/extended/).
-- **2026-12-05, extended safety:** both entry points passed for 0–1025 with
-  unchanged Jasmin and original configurations. [Evidence](evidence/extended-safety/).
-- **Repeated hardware session:** ten complete runs tied to one source and
-  firmware identity; see the session metadata for the measured commit.
-
-Earlier setup-stage statements that the wrappers or wider interval had not
-been run are superseded by these records. Recorded results remain tied to
-their inputs; documentation cleanup does not create new checker evidence.
+Recorded results remain tied to their inputs; documentation cleanup does not create new checker evidence.

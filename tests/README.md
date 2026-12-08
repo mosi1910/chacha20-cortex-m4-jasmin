@@ -1,6 +1,6 @@
 # Extended correctness tests
 
-This separate C firmware links the unchanged Jasmin source and calls the real
+This separate C firmware links the current Jasmin source and calls the real
 exported ARM routines under QEMU. The host compares every returned output byte
 with OpenSSL, not the course Python implementation. No physical board is
 flashed by the default target.
@@ -77,5 +77,7 @@ correctness transport nor the benchmark handler is enlarged by this suite.
 
 All 708 default cases passed against the compiled ARM implementation under
 QEMU in the pinned environment. Host checks also exercised the reference
-mapping, protocol, and injected-failure detection. Recorded native evidence
-is available under `docs/evidence/extended/`.
+mapping, protocol, and injected-failure detection. Current EXP23 QEMU evidence is [here](../docs/evidence/exp23/test-extended-qemu.txt).
+The earlier evidence remains under `docs/evidence/extended/`. EXP23 additionally
+passed [24 hardware boundary tests](../docs/evidence/exp23/EXP23-board-boundaries-38400.txt)
+for lengths 1023–1025, offsets 0–3 and both streaming entry points.

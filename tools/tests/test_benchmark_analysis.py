@@ -15,6 +15,10 @@ RAW = ROOT / 'benchmarks/raw' / analysis.SESSION
 
 class BenchmarkAnalysisTests(unittest.TestCase):
     def setUp(self):
+        self.source_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.source_dir.cleanup)
+        self.source = Path(self.source_dir.name) / 'chacha20.jazz'
+        self.source.write_bytes(analysis.baseline_source())
         self.log = (RAW / 'run-1.txt').read_text()
 
     def test_exact_five_records(self):
@@ -48,7 +52,7 @@ class BenchmarkAnalysisTests(unittest.TestCase):
 
     def test_real_statistics(self):
         with tempfile.TemporaryDirectory() as name:
-            report = analysis.analyze(RAW, ROOT / 'src/chacha20.jazz', Path(name))
+            report = analysis.analyze(RAW, self.source, Path(name))
             last = report['summary'][-1]
             self.assertAlmostEqual(last['mean_cycles'], 24860.598)
             self.assertAlmostEqual(last['sample_sd_cycles'], .16450599448693168)
@@ -63,7 +67,7 @@ class BenchmarkAnalysisTests(unittest.TestCase):
             shutil.copytree(RAW, copy)
             (copy / 'run-1.txt').write_text(self.log + '\n')
             with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
-                analysis.load_session(copy, ROOT / 'src/chacha20.jazz')
+                analysis.load_session(copy, self.source)
 
     def test_changed_source_rejected(self):
         with tempfile.TemporaryDirectory() as name:
@@ -78,7 +82,7 @@ class BenchmarkAnalysisTests(unittest.TestCase):
             shutil.copytree(RAW, copy)
             (copy / 'run-11.txt').write_text(self.log)
             with self.assertRaisesRegex(ValueError, 'unexpected run'):
-                analysis.load_session(copy, ROOT / 'src/chacha20.jazz')
+                analysis.load_session(copy, self.source)
 
 
 if __name__ == '__main__':

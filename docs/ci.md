@@ -5,6 +5,7 @@ on pushes to `main`, pull requests targeting `main`, and manual dispatch.
 Full verification passed in recorded runs
 [47560723724](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47560723724)
 and [47579907154](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47579907154).
+EXP23 also passed full verification in [run 48141526351](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48141526351) and [post-merge run 48155138101](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48155138101).
 The live badge reports the workflow's current status, which may represent a
 quick documentation run rather than a new full verification run.
 
@@ -37,8 +38,9 @@ administrators choosing required checks should include the routing job as well
 as full verification so routing failures are visible in their policy.
 
 Run the routing tests locally with `make test-ci-routing`, without Nix or a
-board. The new routing has been checked with unit tests and temporary Git
-repositories; its first hosted run remains a separate validation step.
+board. Routing has been checked with unit tests, temporary Git repositories and
+hosted runs. Paths not explicitly allowlisted, including new benchmark
+evidence directories, conservatively trigger full verification.
 
 ## Checks
 
@@ -137,8 +139,7 @@ to obtain a green badge. Investigate the failing step and preserve its log.
 
 No physical board, flashing, or hardware timing is part of this workflow.
 
-The Step 9 workflow update itself requires full verification because the
-workflow and routing code changed. Later documentation-only pushes use the
+Changes to the workflow and routing code require full verification. Later documentation-only pushes use the
 quick path. There is no need to wait at the terminal while a full run proceeds;
 `gh run view RUN_ID` can inspect it later. Manual dispatch from the Actions
 page provides a full rerun even when only documentation has changed.

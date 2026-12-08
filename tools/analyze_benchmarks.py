@@ -8,11 +8,18 @@ import json
 from pathlib import Path
 import re
 import statistics
+import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SESSION = 'session-20261205-233724-3qyzPh'
 SIZES = (64, 128, 256, 1024)
+BASELINE_COMMIT = 'd6f2cbe8294d251f7bed6d3cfc2e0a95c39f86ee'
+
+
+def baseline_source():
+    return subprocess.check_output(['git', 'show', BASELINE_COMMIT + ':src/chacha20.jazz'], cwd=ROOT)
 
 
 def digest(data):
@@ -121,12 +128,18 @@ def analyze(raw, source, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--raw-dir', type=Path, default=ROOT / 'benchmarks/raw' / SESSION)
-    parser.add_argument('--source', type=Path, default=ROOT / 'src/chacha20.jazz')
+    parser.add_argument('--source', type=Path, help='Explicit measured source; defaults to the pinned historical Git revision')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'benchmarks/analysis')
     args = parser.parse_args()
     try:
-        analyze(args.raw_dir, args.source, args.output_dir)
-    except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+        if args.source is not None:
+            analyze(args.raw_dir, args.source, args.output_dir)
+        else:
+            with tempfile.TemporaryDirectory() as name:
+                source = Path(name) / 'chacha20.jazz'
+                source.write_bytes(baseline_source())
+                analyze(args.raw_dir, source, args.output_dir)
+    except (OSError, ValueError, KeyError, IndexError, TypeError, subprocess.CalledProcessError) as error:
         print('Benchmark analysis failed:', error, file=sys.stderr)
         return 1
     return 0
