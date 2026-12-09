@@ -7,7 +7,7 @@ isolation. The final A/B/A comparison is preserved in the evidence directory.
 
 | Milestone | Cycles / 1,024 bytes | Saving vs. previous row | Change |
 | --- | ---: | ---: | --- |
-| `FINAL` | 24,860.52 | — | Published baseline for this optimization series. |
+| `FINAL` | 24,860.52 | - | Published baseline for this optimization series. |
 | `FINAL2` | 24,668.53 | 191.99 | Load key and nonce words directly instead of assembling them byte by byte. |
 | `FINAL3` | 23,501.51 | 1,167.02 | Defer the final rotation of `b` and fold it into later operands. |
 | `FINAL4` | 22,397.51 | 1,104.00 | Defer and fold the corresponding rotation of `d`. |
