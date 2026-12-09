@@ -1,7 +1,7 @@
 FROM nixos/nix:2.35.4-amd64
 
 RUN printf '\nexperimental-features = nix-command flakes\nsandbox = false\n' >> /etc/nix/nix.conf
-RUN set -eu; \
+RUN set -eu; mkdir -p /opt; \
     pkgs=github:NixOS/nixpkgs/5e2a59a5b1a82f89f2c7e598302a9cacebb72a67; \
     nix profile install --profile /opt/host \
       "$pkgs#git" "$pkgs#openssl" "$pkgs#python3" "$pkgs#gnumake"
