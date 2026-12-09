@@ -86,6 +86,18 @@ and runs without a board. Documentation-only pushes use a quick routing check.
 [CI details](docs/ci.md) · [Test coverage](tests/README.md) ·
 [Security model](docs/security.md)
 
+## Verify with the published container
+
+The [v1.1.0 verification image](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/pkgs/container/chacha20-cortex-m4-jasmin-verify) runs on Linux AMD64 with Docker. It contains the released source and the pinned verification environment.
+
+```bash
+docker pull --platform linux/amd64 ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.1.0
+docker run --rm --platform linux/amd64 --network none \
+  ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.1.0 verify-full
+```
+
+The [package workflow](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48276073017) passed compilation, constant-time checks, reference tests, QEMU tests, and safety analysis before publishing the image. QEMU verification runs in the container. The STM32F407 cycle counts above come from physical hardware measurements.
+
 ## Build and reproduce
 
 On a Linux host with Git, Make, Python 3, Nix and the OpenSSL command-line tool:
