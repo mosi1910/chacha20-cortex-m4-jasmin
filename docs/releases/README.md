@@ -24,7 +24,7 @@ Check that the worktree is clean and that the intended release commit is the rem
 git tag -a v1.1.0 -m "v1.1.0 - ChaCha20 below 20,000 cycles"
 git push origin v1.1.0
 gh release create v1.1.0 --verify-tag \
-    --title "v1.1.0 — ChaCha20 below 20,000 cycles" \
+    --title "v1.1.0 - ChaCha20 below 20,000 cycles" \
     --notes-file docs/releases/v1.1.0.md
 ```
 
