@@ -1,0 +1,102 @@
+name: Build verification package
+
+on:
+  push:
+    branches: [package/verify-v1.1.0]
+    paths:
+      - 'packaging/**'
+      - '.github/workflows/package-ghcr.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chacha20-package-v1.1.0
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.1.0
+    steps:
+      - name: Check out recipe and release tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Stage and verify released source
+        shell: bash
+        run: |
+          set -euo pipefail
+          v1=$(git rev-parse 'v1.0.0^{commit}')
+          v2=$(git rev-parse 'v1.1.0^{commit}')
+          test "$v2" = 58a5cb6101f1ce882026b94d1b6bf146a47fc924
+          mkdir -p "$RUNNER_TEMP/context/release" "$RUNNER_TEMP/context/baseline/src"
+          cd "$RUNNER_TEMP/context"
+          git -C "$GITHUB_WORKSPACE" archive "$v2" | tar -xf - -C release
+          git -C "$GITHUB_WORKSPACE" show "$v1:src/chacha20.jazz" > baseline/src/chacha20.jazz
+          printf '%s  %s\n' \
+            d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84 baseline/src/chacha20.jazz \
+            15bd8db6c8f8cefc278b8053320a680badf5093fa9c8f9141e0c18a74e5aca29 release/src/chacha20.jazz \
+            | sha256sum --check
+          printf '{"v1.0.0":"%s","v1.1.0":"%s","package_recipe":"%s"}\n' \
+            "$v1" "$v2" "$GITHUB_SHA" > revisions.json
+          cp "$GITHUB_WORKSPACE"/packaging/{Dockerfile,entrypoint.sh,bench_emulated.py} .
+          printf 'RELEASE_REV=%s\n' "$v2" >> "$GITHUB_ENV"
+
+      - name: Build Linux amd64 image
+        shell: bash
+        run: |
+          docker build --platform linux/amd64 --tag "$IMAGE" \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            --label org.opencontainers.image.revision="$RELEASE_REV" \
+            --label org.opencontainers.image.version=v1.1.0 \
+            "$RUNNER_TEMP/context"
+
+      - name: Run full verification and emulated benchmark offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package-evidence
+          docker run --rm --network none "$IMAGE" verify-full \
+            2>&1 | tee package-evidence/verification.txt
+          docker run --rm --network none \
+            -v "$PWD/package-evidence:/evidence" \
+            "$IMAGE" bench-emulated /evidence/emulated.json \
+            2>&1 | tee package-evidence/emulated.txt
+          test -s package-evidence/emulated.json
+
+      - name: Save verification and benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: package-verification-v1.1.0
+          path: package-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish to GHCR after verification
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$GHCR_TOKEN" | \
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          if response=$(docker manifest inspect "$IMAGE" 2>&1); then
+            printf 'Refusing to overwrite existing image tag: %s\n' "$IMAGE" >&2
+            exit 1
+          fi
+          case "$response" in
+            *'no such manifest'*|*'manifest unknown'*|*'MANIFEST_UNKNOWN'*) ;;
+            *) printf 'Could not verify tag availability: %s\n' "$response" >&2; exit 1 ;;
+          esac
+          docker push "$IMAGE"
+          printf '### Published image\n\n`%s`\n' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
