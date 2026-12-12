@@ -1,12 +1,12 @@
 # Verification image
 
-The Linux amd64 image checks the source from `v1.1.0`. Its pinned Nix
+The Linux amd64 image checks the source from `v1.2.0`. Its pinned Nix
 environment and prepared course harness are included. Run it with
 `--network none` to reproduce the offline checks.
 
 - `verify`: compile, check constant time, and run reference and QEMU tests.
 - `verify-full`: also run the original and extended memory safety checks.
-- `bench-emulated /evidence/emulated.json`: compare `v1.0.0` with `v1.1.0`
+- `bench-emulated /evidence/emulated.json`: compare `v1.0.0` with `v1.2.0`
   using the same measurement harness. Both versions must match the OpenSSL
   reference. Two runs per version must return identical instruction counts.
 
