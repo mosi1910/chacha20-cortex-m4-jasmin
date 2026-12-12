@@ -1,0 +1,365 @@
+Running QEMU tests...
+make[1]: Entering directory '<workspace>/assignment1-chacha20'
+Cleaning...
+  CC      src/main.c
+  JASMINC src/chacha20.jazz
+warning: support of the ARMv7 architecture is experimental
+"src/chacha20.jazz", line 2039 (68-75)
+warning: unused variable msg_ptr.366
+  AS      src/chacha20.s
+  CC      ../common/hal/hal-qemu.c
+../common/hal/hal-qemu.c:14:6: warning: no previous prototype for 'SystemInit' [-Wmissing-prototypes]
+   14 | void SystemInit(void) {
+      |      ^~~~~~~~~~
+../common/hal/hal-qemu.c:35:6: warning: no previous prototype for 'SysTick_Handler' [-Wmissing-prototypes]
+   35 | void SysTick_Handler(void) { ++overflowcnt; }
+      |      ^~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:127:6: warning: no previous prototype for 'NMI_Handler' [-Wmissing-prototypes]
+  127 | void NMI_Handler(void) {
+      |      ^~~~~~~~~~~
+../common/hal/hal-qemu.c:132:6: warning: no previous prototype for 'HardFault_Handler' [-Wmissing-prototypes]
+  132 | void HardFault_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:137:6: warning: no previous prototype for 'MemManage_Handler' [-Wmissing-prototypes]
+  137 | void MemManage_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:142:6: warning: no previous prototype for 'BusFault_Handler' [-Wmissing-prototypes]
+  142 | void BusFault_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:147:6: warning: no previous prototype for 'UsageFault_Handler' [-Wmissing-prototypes]
+  147 | void UsageFault_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:152:6: warning: no previous prototype for 'SVC_Handler' [-Wmissing-prototypes]
+  152 | void SVC_Handler(void) {
+      |      ^~~~~~~~~~~
+../common/hal/hal-qemu.c:157:6: warning: no previous prototype for 'DebugMon_Handler' [-Wmissing-prototypes]
+  157 | void DebugMon_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:162:6: warning: no previous prototype for 'PendSV_Handler' [-Wmissing-prototypes]
+  162 | void PendSV_Handler(void) {
+      |      ^~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:167:6: warning: no previous prototype for 'Default_Handler' [-Wmissing-prototypes]
+  167 | void Default_Handler(void) { semihosting_syscall(REPORT_EXCEPTION, ApplicationExit); }
+      |      ^~~~~~~~~~~~~~~
+  AS      ../common/mps2/startup_MPS2.S
+  CPP     ../common/mps2.ld
+  LD      build/chacha20.elf
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): in function `_close_r':
+closer.c:(.text._close_r+0xc): warning: _close is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): in function `_lseek_r':
+lseekr.c:(.text._lseek_r+0x10): warning: _lseek is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): in function `_read_r':
+readr.c:(.text._read_r+0x10): warning: _read is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): in function `_write_r':
+writer.c:(.text._write_r+0x10): warning: _write is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: warning: write.o: missing .note.GNU-stack section implies executable stack
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: NOTE: This behaviour is deprecated and will be removed in a future version of the linker
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: warning: build/chacha20.elf has a LOAD segment with RWX permissions
+  OBJCOPY build/chacha20.bin
+  OBJCOPY build/chacha20.hex
+   text	   data	    bss	    dec	    hex	filename
+  23120	    136	   5424	  28680	   7008	build/chacha20.elf
+make[1]: Leaving directory '<workspace>/assignment1-chacha20'
+Connected to QEMU
+============================================================
+ChaCha20 QEMU Tests
+============================================================
+
+--- Quarterround Tests (RFC 8439) ---
+
+Testing 1 quarterround operations...
+
+  0%|          | 0/1 [00:00<?, ?it/s]
+100%|██████████| 1/1 [00:00<00:00, 42.22it/s]
+
+--- Quarterround Tests (Random) ---
+
+Testing 100 quarterround operations...
+
+  0%|          | 0/100 [00:00<?, ?it/s]
+  3%|▎         | 3/100 [00:00<00:05, 18.61it/s]
+  5%|▌         | 5/100 [00:00<00:05, 15.96it/s]
+  7%|▋         | 7/100 [00:00<00:06, 15.11it/s]
+  9%|▉         | 9/100 [00:00<00:09,  9.70it/s]
+ 11%|█         | 11/100 [00:00<00:08, 11.05it/s]
+ 13%|█▎        | 13/100 [00:01<00:07, 12.04it/s]
+ 15%|█▌        | 15/100 [00:01<00:06, 12.78it/s]
+ 17%|█▋        | 17/100 [00:01<00:06, 13.33it/s]
+ 19%|█▉        | 19/100 [00:01<00:06, 13.50it/s]
+ 21%|██        | 21/100 [00:01<00:05, 13.73it/s]
+ 23%|██▎       | 23/100 [00:01<00:05, 13.90it/s]
+ 25%|██▌       | 25/100 [00:01<00:05, 14.13it/s]
+ 27%|██▋       | 27/100 [00:02<00:05, 14.30it/s]
+ 29%|██▉       | 29/100 [00:02<00:04, 14.30it/s]
+ 31%|███       | 31/100 [00:02<00:04, 14.42it/s]
+ 33%|███▎      | 33/100 [00:02<00:04, 14.50it/s]
+ 35%|███▌      | 35/100 [00:02<00:04, 14.56it/s]
+ 37%|███▋      | 37/100 [00:02<00:04, 14.48it/s]
+ 39%|███▉      | 39/100 [00:02<00:04, 14.29it/s]
+ 41%|████      | 41/100 [00:02<00:04, 14.42it/s]
+ 43%|████▎     | 43/100 [00:03<00:03, 14.38it/s]
+ 45%|████▌     | 45/100 [00:03<00:03, 14.35it/s]
+ 47%|████▋     | 47/100 [00:03<00:03, 14.46it/s]
+ 49%|████▉     | 49/100 [00:03<00:03, 14.53it/s]
+ 51%|█████     | 51/100 [00:03<00:03, 14.58it/s]
+ 53%|█████▎    | 53/100 [00:03<00:03, 14.62it/s]
+ 55%|█████▌    | 55/100 [00:03<00:03, 14.64it/s]
+ 57%|█████▋    | 57/100 [00:04<00:02, 14.53it/s]
+ 59%|█████▉    | 59/100 [00:04<00:02, 14.58it/s]
+ 61%|██████    | 61/100 [00:04<00:02, 14.55it/s]
+ 63%|██████▎   | 63/100 [00:04<00:02, 14.41it/s]
+ 65%|██████▌   | 65/100 [00:04<00:02, 14.38it/s]
+ 67%|██████▋   | 67/100 [00:04<00:02, 14.47it/s]
+ 69%|██████▉   | 69/100 [00:04<00:02, 14.54it/s]
+ 71%|███████   | 71/100 [00:05<00:01, 14.59it/s]
+ 73%|███████▎  | 73/100 [00:05<00:01, 14.62it/s]
+ 75%|███████▌  | 75/100 [00:05<00:01, 14.65it/s]
+ 77%|███████▋  | 77/100 [00:05<00:01, 14.67it/s]
+ 79%|███████▉  | 79/100 [00:05<00:01, 14.68it/s]
+ 81%|████████  | 81/100 [00:05<00:01, 14.56it/s]
+ 83%|████████▎ | 83/100 [00:05<00:01, 14.48it/s]
+ 85%|████████▌ | 85/100 [00:06<00:01, 14.42it/s]
+ 87%|████████▋ | 87/100 [00:06<00:00, 14.50it/s]
+ 89%|████████▉ | 89/100 [00:06<00:00, 14.31it/s]
+ 91%|█████████ | 91/100 [00:06<00:00, 14.18it/s]
+ 93%|█████████▎| 93/100 [00:06<00:00, 14.21it/s]
+ 95%|█████████▌| 95/100 [00:06<00:00, 14.36it/s]
+ 97%|█████████▋| 97/100 [00:06<00:00, 14.46it/s]
+ 99%|█████████▉| 99/100 [00:06<00:00, 14.53it/s]
+100%|██████████| 100/100 [00:07<00:00, 14.17it/s]
+
+--- Round Function Tests ---
+
+Testing 10 column round operations...
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 20%|██        | 2/10 [00:00<00:00, 12.55it/s]
+ 40%|████      | 4/10 [00:00<00:00, 10.91it/s]
+ 60%|██████    | 6/10 [00:00<00:00, 10.58it/s]
+ 80%|████████  | 8/10 [00:00<00:00, 10.51it/s]
+100%|██████████| 10/10 [00:00<00:00, 10.47it/s]
+100%|██████████| 10/10 [00:00<00:00, 10.63it/s]
+
+Testing 10 diagonal round operations...
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 20%|██        | 2/10 [00:00<00:00, 13.37it/s]
+ 40%|████      | 4/10 [00:00<00:00, 11.01it/s]
+ 60%|██████    | 6/10 [00:00<00:00, 10.53it/s]
+ 80%|████████  | 8/10 [00:00<00:00, 10.31it/s]
+100%|██████████| 10/10 [00:00<00:00, 10.20it/s]
+100%|██████████| 10/10 [00:00<00:00, 10.48it/s]
+
+--- ChaCha20 Block Tests (RFC 8439) ---
+
+Testing 1 ChaCha20 blocks...
+
+  0%|          | 0/1 [00:00<?, ?it/s]
+100%|██████████| 1/1 [00:00<00:00, 19.24it/s]
+
+--- ChaCha20 Block Tests (Random) ---
+
+Testing 100 ChaCha20 blocks...
+
+  0%|          | 0/100 [00:00<?, ?it/s]
+  2%|▏         | 2/100 [00:00<00:07, 13.00it/s]
+  4%|▍         | 4/100 [00:00<00:08, 11.49it/s]
+  6%|▌         | 6/100 [00:00<00:08, 11.09it/s]
+  8%|▊         | 8/100 [00:00<00:08, 10.72it/s]
+ 10%|█         | 10/100 [00:00<00:08, 10.61it/s]
+ 12%|█▏        | 12/100 [00:01<00:08, 10.62it/s]
+ 14%|█▍        | 14/100 [00:01<00:08, 10.70it/s]
+ 16%|█▌        | 16/100 [00:01<00:07, 10.61it/s]
+ 18%|█▊        | 18/100 [00:01<00:07, 10.48it/s]
+ 20%|██        | 20/100 [00:01<00:07, 10.33it/s]
+ 22%|██▏       | 22/100 [00:02<00:07, 10.29it/s]
+ 24%|██▍       | 24/100 [00:02<00:07, 10.39it/s]
+ 26%|██▌       | 26/100 [00:02<00:07, 10.47it/s]
+ 28%|██▊       | 28/100 [00:02<00:06, 10.56it/s]
+ 30%|███       | 30/100 [00:02<00:06, 10.54it/s]
+ 32%|███▏      | 32/100 [00:03<00:06, 10.31it/s]
+ 34%|███▍      | 34/100 [00:03<00:06, 10.21it/s]
+ 36%|███▌      | 36/100 [00:03<00:06, 10.02it/s]
+ 38%|███▊      | 38/100 [00:03<00:06, 10.20it/s]
+ 40%|████      | 40/100 [00:03<00:05, 10.08it/s]
+ 42%|████▏     | 42/100 [00:04<00:05, 10.06it/s]
+ 44%|████▍     | 44/100 [00:04<00:05, 10.04it/s]
+ 46%|████▌     | 46/100 [00:04<00:05, 10.21it/s]
+ 48%|████▊     | 48/100 [00:04<00:05, 10.21it/s]
+ 50%|█████     | 50/100 [00:04<00:04, 10.21it/s]
+ 52%|█████▏    | 52/100 [00:05<00:04, 10.21it/s]
+ 54%|█████▍    | 54/100 [00:05<00:04, 10.27it/s]
+ 56%|█████▌    | 56/100 [00:05<00:04, 10.44it/s]
+ 58%|█████▊    | 58/100 [00:05<00:04, 10.43it/s]
+ 60%|██████    | 60/100 [00:05<00:03, 10.37it/s]
+ 62%|██████▏   | 62/100 [00:05<00:03, 10.32it/s]
+ 64%|██████▍   | 64/100 [00:06<00:03, 10.35it/s]
+ 66%|██████▌   | 66/100 [00:06<00:03, 10.43it/s]
+ 68%|██████▊   | 68/100 [00:06<00:03, 10.56it/s]
+ 70%|███████   | 70/100 [00:06<00:02, 10.58it/s]
+ 72%|███████▏  | 72/100 [00:06<00:02, 10.47it/s]
+ 74%|███████▍  | 74/100 [00:07<00:02, 10.45it/s]
+ 76%|███████▌  | 76/100 [00:07<00:02, 10.44it/s]
+ 78%|███████▊  | 78/100 [00:07<00:02, 10.30it/s]
+ 80%|████████  | 80/100 [00:07<00:01, 10.27it/s]
+ 82%|████████▏ | 82/100 [00:07<00:01, 10.32it/s]
+ 84%|████████▍ | 84/100 [00:08<00:01, 10.35it/s]
+ 86%|████████▌ | 86/100 [00:08<00:01, 10.43it/s]
+ 88%|████████▊ | 88/100 [00:08<00:01, 10.49it/s]
+ 90%|█████████ | 90/100 [00:08<00:00, 10.47it/s]
+ 92%|█████████▏| 92/100 [00:08<00:00, 10.59it/s]
+ 94%|█████████▍| 94/100 [00:09<00:00, 10.60it/s]
+ 96%|█████████▌| 96/100 [00:09<00:00, 10.28it/s]
+ 98%|█████████▊| 98/100 [00:09<00:00,  9.89it/s]
+ 99%|█████████▉| 99/100 [00:09<00:00,  8.44it/s]
+100%|██████████| 100/100 [00:09<00:00,  8.47it/s]
+100%|██████████| 100/100 [00:09<00:00, 10.24it/s]
+
+--- Component Function Tests ---
+
+--- Testing chacha20_keysetup ---
+  PASS: keysetup test
+
+--- Testing chacha20_ietf_ivsetup ---
+  PASS: ivsetup test
+
+Testing chacha20_encrypt_bytes (64 bytes)...
+  PASS: encrypt_bytes test (64 bytes)
+
+Testing chacha20_encrypt_bytes (128 bytes)...
+  PASS: encrypt_bytes test (128 bytes)
+
+Testing chacha20_encrypt_bytes (192 bytes)...
+  PASS: encrypt_bytes test (192 bytes)
+
+Testing chacha20_encrypt_bytes (256 bytes)...
+  PASS: encrypt_bytes test (256 bytes)
+
+--- Keystream Generation Tests ---
+
+Testing 100 ChaCha20 IETF keystream generations (64 bytes each)...
+
+  0%|          | 0/100 [00:00<?, ?it/s]
+  2%|▏         | 2/100 [00:00<00:06, 15.10it/s]
+  4%|▍         | 4/100 [00:00<00:07, 12.47it/s]
+  6%|▌         | 6/100 [00:00<00:07, 12.06it/s]
+  8%|▊         | 8/100 [00:00<00:12,  7.29it/s]
+  9%|▉         | 9/100 [00:01<00:12,  7.36it/s]
+ 10%|█         | 10/100 [00:01<00:15,  5.90it/s]
+ 11%|█         | 11/100 [00:01<00:14,  5.96it/s]
+ 12%|█▏        | 12/100 [00:01<00:14,  5.87it/s]
+ 13%|█▎        | 13/100 [00:01<00:13,  6.26it/s]
+ 15%|█▌        | 15/100 [00:02<00:11,  7.45it/s]
+ 16%|█▌        | 16/100 [00:02<00:10,  7.76it/s]
+ 17%|█▋        | 17/100 [00:02<00:10,  8.16it/s]
+ 19%|█▉        | 19/100 [00:02<00:09,  8.85it/s]
+ 21%|██        | 21/100 [00:02<00:08,  9.66it/s]
+ 23%|██▎       | 23/100 [00:02<00:07, 10.12it/s]
+ 25%|██▌       | 25/100 [00:02<00:07, 10.14it/s]
+ 27%|██▋       | 27/100 [00:03<00:07,  9.84it/s]
+ 29%|██▉       | 29/100 [00:03<00:07, 10.08it/s]
+ 31%|███       | 31/100 [00:03<00:06,  9.99it/s]
+ 33%|███▎      | 33/100 [00:03<00:06, 10.18it/s]
+ 35%|███▌      | 35/100 [00:03<00:06, 10.38it/s]
+ 37%|███▋      | 37/100 [00:04<00:06, 10.46it/s]
+ 39%|███▉      | 39/100 [00:04<00:05, 10.65it/s]
+ 41%|████      | 41/100 [00:04<00:05, 10.72it/s]
+ 43%|████▎     | 43/100 [00:04<00:05, 10.98it/s]
+ 45%|████▌     | 45/100 [00:04<00:04, 11.08it/s]
+ 47%|████▋     | 47/100 [00:05<00:04, 11.17it/s]
+ 49%|████▉     | 49/100 [00:05<00:04, 11.08it/s]
+ 51%|█████     | 51/100 [00:05<00:04, 11.09it/s]
+ 53%|█████▎    | 53/100 [00:05<00:04, 11.02it/s]
+ 55%|█████▌    | 55/100 [00:05<00:04, 11.12it/s]
+ 57%|█████▋    | 57/100 [00:05<00:03, 10.97it/s]
+ 59%|█████▉    | 59/100 [00:06<00:04,  8.48it/s]
+ 61%|██████    | 61/100 [00:06<00:04,  9.24it/s]
+ 63%|██████▎   | 63/100 [00:06<00:03,  9.79it/s]
+ 65%|██████▌   | 65/100 [00:06<00:03, 10.27it/s]
+ 67%|██████▋   | 67/100 [00:06<00:03, 10.65it/s]
+ 69%|██████▉   | 69/100 [00:07<00:02, 10.85it/s]
+ 71%|███████   | 71/100 [00:07<00:02,  9.71it/s]
+ 73%|███████▎  | 73/100 [00:07<00:03,  8.63it/s]
+ 75%|███████▌  | 75/100 [00:07<00:02,  9.15it/s]
+ 77%|███████▋  | 77/100 [00:08<00:02,  9.50it/s]
+ 79%|███████▉  | 79/100 [00:08<00:02,  9.99it/s]
+ 81%|████████  | 81/100 [00:08<00:01, 10.24it/s]
+ 83%|████████▎ | 83/100 [00:08<00:01, 10.36it/s]
+ 85%|████████▌ | 85/100 [00:08<00:01, 10.51it/s]
+ 87%|████████▋ | 87/100 [00:09<00:01, 10.61it/s]
+ 89%|████████▉ | 89/100 [00:09<00:01, 10.83it/s]
+ 91%|█████████ | 91/100 [00:09<00:00, 10.91it/s]
+ 93%|█████████▎| 93/100 [00:09<00:00, 11.04it/s]
+ 95%|█████████▌| 95/100 [00:09<00:00, 11.06it/s]
+ 97%|█████████▋| 97/100 [00:09<00:00, 11.15it/s]
+ 99%|█████████▉| 99/100 [00:10<00:00, 11.14it/s]
+100%|██████████| 100/100 [00:10<00:00,  9.83it/s]
+
+Testing 100 ChaCha20 IETF keystream generations (140 bytes each)...
+
+  0%|          | 0/100 [00:00<?, ?it/s]
+  2%|▏         | 2/100 [00:00<00:07, 13.89it/s]
+  4%|▍         | 4/100 [00:00<00:07, 12.12it/s]
+  6%|▌         | 6/100 [00:00<00:08, 11.63it/s]
+  8%|▊         | 8/100 [00:00<00:07, 11.52it/s]
+ 10%|█         | 10/100 [00:00<00:07, 11.28it/s]
+ 12%|█▏        | 12/100 [00:01<00:07, 11.05it/s]
+ 14%|█▍        | 14/100 [00:01<00:07, 10.99it/s]
+ 16%|█▌        | 16/100 [00:01<00:07, 10.96it/s]
+ 18%|█▊        | 18/100 [00:01<00:07, 10.71it/s]
+ 20%|██        | 20/100 [00:01<00:07, 10.75it/s]
+ 22%|██▏       | 22/100 [00:01<00:07, 10.79it/s]
+ 24%|██▍       | 24/100 [00:02<00:08,  8.59it/s]
+ 25%|██▌       | 25/100 [00:02<00:10,  7.08it/s]
+ 26%|██▌       | 26/100 [00:02<00:10,  7.05it/s]
+ 28%|██▊       | 28/100 [00:02<00:09,  7.92it/s]
+ 30%|███       | 30/100 [00:03<00:08,  8.62it/s]
+ 32%|███▏      | 32/100 [00:03<00:07,  9.25it/s]
+ 34%|███▍      | 34/100 [00:03<00:06,  9.85it/s]
+ 36%|███▌      | 36/100 [00:03<00:06, 10.28it/s]
+ 38%|███▊      | 38/100 [00:03<00:05, 10.51it/s]
+ 40%|████      | 40/100 [00:04<00:05, 10.49it/s]
+ 42%|████▏     | 42/100 [00:04<00:05, 10.61it/s]
+ 44%|████▍     | 44/100 [00:04<00:05, 10.42it/s]
+ 46%|████▌     | 46/100 [00:04<00:05, 10.68it/s]
+ 48%|████▊     | 48/100 [00:04<00:04, 10.60it/s]
+ 50%|█████     | 50/100 [00:04<00:04, 10.54it/s]
+ 52%|█████▏    | 52/100 [00:05<00:04, 10.31it/s]
+ 54%|█████▍    | 54/100 [00:05<00:04, 10.47it/s]
+ 56%|█████▌    | 56/100 [00:05<00:04, 10.44it/s]
+ 58%|█████▊    | 58/100 [00:05<00:04, 10.45it/s]
+ 60%|██████    | 60/100 [00:05<00:03, 10.42it/s]
+ 62%|██████▏   | 62/100 [00:06<00:03, 10.44it/s]
+ 64%|██████▍   | 64/100 [00:06<00:03, 10.43it/s]
+ 66%|██████▌   | 66/100 [00:06<00:03, 10.43it/s]
+ 68%|██████▊   | 68/100 [00:06<00:03, 10.49it/s]
+ 70%|███████   | 70/100 [00:06<00:02, 10.47it/s]
+ 72%|███████▏  | 72/100 [00:07<00:02, 10.72it/s]
+ 74%|███████▍  | 74/100 [00:07<00:02, 10.69it/s]
+ 76%|███████▌  | 76/100 [00:07<00:02, 10.68it/s]
+ 78%|███████▊  | 78/100 [00:07<00:02, 10.85it/s]
+ 80%|████████  | 80/100 [00:07<00:01, 10.87it/s]
+ 82%|████████▏ | 82/100 [00:07<00:01, 10.95it/s]
+ 84%|████████▍ | 84/100 [00:08<00:01, 11.00it/s]
+ 86%|████████▌ | 86/100 [00:08<00:01, 10.81it/s]
+ 88%|████████▊ | 88/100 [00:08<00:01, 10.70it/s]
+ 90%|█████████ | 90/100 [00:08<00:00, 10.89it/s]
+ 92%|█████████▏| 92/100 [00:08<00:00, 10.96it/s]
+ 94%|█████████▍| 94/100 [00:09<00:00, 11.00it/s]
+ 96%|█████████▌| 96/100 [00:09<00:00, 11.04it/s]
+ 98%|█████████▊| 98/100 [00:09<00:00, 10.99it/s]
+100%|██████████| 100/100 [00:09<00:00, 10.95it/s]
+100%|██████████| 100/100 [00:09<00:00, 10.39it/s]
+
+============================================================
+PASS: All tests passed!
+  - Quarterround tests (RFC 8439 + random)
+  - Round function tests (column + diagonal)
+  - ChaCha20 block tests (RFC 8439 + random)
+  - Component tests (keysetup, ivsetup, encrypt_bytes)
+  - Keystream generation tests
+============================================================

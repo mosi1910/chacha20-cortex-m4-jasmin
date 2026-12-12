@@ -1,14 +1,30 @@
 # Verification record
 
-Current EXP23 source SHA-256:
+Current EXP34_P (v1.2.0) source SHA-256:
 
 ```text
-15bd8db6c8f8cefc278b8053320a680badf5093fa9c8f9141e0c18a74e5aca29
+57a689acca902570ef0fea5fa5a753163a1cf7dd2731da296a4e897e5f8e9a06
 ```
 
 Native development used Kali, Jasmin 2025.06.3, ARM GCC 13.3, QEMU, OpenOCD and STM32F407G-DISC1. Hosted software checks use the pinned course environment. Physical-board evidence was supplied by the author.
 
-## Current EXP23 results
+## Current EXP34_P results
+
+| Property | Result | Evidence |
+| --- | --- | --- |
+| Compilation and plain constant time | Passed | [Compile](evidence/exp34p/compile.txt), [CT log](evidence/exp34p/check-ct.txt) |
+| Course correctness | Passed in QEMU | [Reference model](evidence/exp34p/test-reference.txt), [QEMU](evidence/exp34p/test-qemu.txt) |
+| Differential tests | All 708 passed under QEMU | [OpenSSL comparison](evidence/exp34p/test-extended-qemu.txt) |
+| Hardware boundary correctness | All 72 passed | [Lengths 1023–1025, offsets 0–3, both entry points, three keys](evidence/exp34p/board-boundaries-excerpt.txt) |
+| Original memory safety | Both entry points passed, 1–256 | [Checker log](evidence/exp34p/check-safety.txt) |
+| Extended memory safety | Both entry points passed, 0–1025 | [Checker log](evidence/exp34p/check-safety-extended.txt), [report](evidence/exp34p/extended-safety/report.json) |
+| Hardware performance | 13,981.52 cycles per aligned 1,024-byte call, one 100-call batch | [Benchmark excerpt](evidence/exp34p/benchmark-1024-excerpt.txt) |
+
+The software logs come from one complete rerun of the exact source on the author's Kali machine. The hardware results are transcriptions of the recorded terminal output; the full board logs were not retained. The course board correctness suite and other benchmark lengths were not rerun for EXP34_P.
+
+A faster variant that did not complete safety analysis is documented in [experimental/exp38](../experimental/exp38/README.md).
+
+## Previous EXP23 (v1.1.0) results
 
 | Property | Result | Evidence |
 | --- | --- | --- |
@@ -102,6 +118,7 @@ EXP23 full verification passed in [run 48141526351](https://github.com/mosi1910/
 
 - [Clean clone](evidence/clean-clone/), [extended correctness](evidence/extended/) and [extended safety](evidence/extended-safety/) cover the first published source, SHA-256 `d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84`.
 - [EXP23 evidence](evidence/exp23/) covers the optimized source and its boundary tests and A/B/A measurement.
+- [EXP34_P evidence](evidence/exp34p/) covers the v1.2.0 source.
 - [Repeated EXP23 results](../benchmarks/exp23/README.md) cover ten further 100-call batches per operation.
 
 Recorded results remain tied to their inputs; documentation cleanup does not create new checker evidence.

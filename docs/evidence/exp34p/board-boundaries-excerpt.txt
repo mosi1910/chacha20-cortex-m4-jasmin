@@ -1,0 +1,23 @@
+# EXP34_P hardware boundary test: recorded excerpt
+# Source: terminal output recorded on 2026-12-10 after the board run of
+# board_boundary.py against the EXP34_P source (SHA-256 57a689ac...).
+# Only the tail of the run was retained; the full 72-line log was not kept,
+# and this excerpt does not itself print the source hash.
+# Cases: lengths 1023-1025, offsets 0-3, modes S (crypto_stream) and
+# E (encrypt_bytes), keys 0000.., 0001.., ffff.. = 3 x 4 x 2 x 3 = 72.
+libopencm3: OK
+firmware: OK
+flash: OK
+...
+PASS mode=E length=1024 offset=2 key=ffff..
+PASS mode=S length=1024 offset=3 key=ffff..
+PASS mode=E length=1024 offset=3 key=ffff..
+PASS mode=S length=1025 offset=0 key=ffff..
+PASS mode=E length=1025 offset=0 key=ffff..
+PASS mode=S length=1025 offset=1 key=ffff..
+PASS mode=E length=1025 offset=1 key=ffff..
+PASS mode=S length=1025 offset=2 key=ffff..
+PASS mode=E length=1025 offset=2 key=ffff..
+PASS mode=S length=1025 offset=3 key=ffff..
+PASS mode=E length=1025 offset=3 key=ffff..
+PASS: 72/72 board boundary cases passed

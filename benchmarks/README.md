@@ -1,6 +1,10 @@
 # Hardware benchmark evidence
 
-## Current EXP23 results
+## Current EXP34_P result
+
+EXP34_P (v1.2.0): 13,981.52 cycles per aligned 1,024-byte call, one 100-call batch. See the [benchmark excerpt](../docs/evidence/exp34p/benchmark-1024-excerpt.txt). Other lengths were not measured for this version.
+
+## Previous EXP23 results
 
 [EXP23 repeated benchmark](exp23/README.md): 19,900.606 cycles per 1,024-byte call, mean of ten 100-call batches; every batch average is below 20,000 cycles. See the [comparison chart](exp23/performance.svg) and [raw logs](exp23/raw/EXP23-benchmarks-cxDzr9/).
 

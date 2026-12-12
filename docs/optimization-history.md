@@ -60,3 +60,60 @@ Copied logs have local workspace paths replaced and trailing whitespace removed.
 Verify the published source from the repository root:
 
     sha256sum -c docs/evidence/exp23/source.sha256
+
+## After EXP23: the v1.2.0 block core
+
+The second series kept the function structure and the course interface and
+rewrote the aligned block core. Values are cycles for one 1,024-byte call,
+each a 100-call batch average on the same board.
+
+| Milestone | Cycles / 1,024 bytes | Change |
+| --- | ---: | --- |
+| `EXP23` | 19,900.53 | Starting point (v1.1.0). |
+| `EXP24` | 16,849.52 | Keep rows a, b and d in registers; row c uses one register. |
+| `EXP25` | 14,559.52 | Store the return address on the stack, freeing the link register so row c uses two registers. |
+| `EXP27` | 14,014.53 | Group loads back to back; isolated loads cost noticeably more on this board. |
+| `EXP29` | 14,096.53 | Move the block loop into the cached function with a 13-word counter-independent cache. |
+| **`EXP34_P`** | **13,981.52** | Safety-clean cache handling and a function placement that avoids a layout penalty. **Released as v1.2.0.** |
+| `EXP35_W` | 13,776.53 | Reorder local function definitions to place the hot loop favourably. |
+| `EXP36_W` | 13,750.52 | Group key and nonce loads; copy the state and precompute column by column. |
+| `EXP37_A_KIN_W` | 13,671.53 | End-pointer loop condition, head words kept in registers, inlined setup and stream functions. |
+| `EXP38_H_P0` | 13,660.53 | Inline the block loop into the entry points. Published as [experimental](../experimental/exp38/README.md). |
+
+EXP34_P reduces the EXP23 time by **5,919.01 cycles (29.74%)**. EXP38_H_P0
+reaches 6,240.00 cycles (31.36%), but its safety analysis did not complete: it
+needed more than 7.6 GB of memory and ran for more than 3 hours 50 minutes
+without finishing. Versions after EXP34_P were therefore not released as the
+verified source.
+
+The steady-state block costs about 840 cycles. That matches a simple count
+from the generated loop: about 630 ADD/EOR instructions, 73 loads and 58
+stores, with each load costing about two cycles, each store and ALU operation
+about one, and no spills or moves.
+
+### Code placement
+
+Identical loop code ran about 20 cycles per block slower (about 300 cycles
+per 1,024 bytes) depending only on its flash address. A 2-byte shift of the
+loop flipped between the two states, while a 4-byte shift did not. Several
+experiments were therefore measured in both placements before being judged.
+The cause has not been established.
+
+### Experiments not adopted
+
+- `EXP26` interleaved loads with arithmetic and was slower than grouping them.
+- `EXP28` and two of the `EXP30` precomputation variants did not help in the
+  placement in which they were measured.
+- `EXP30_BC` was fast but failed the safety checker, because Jasmin arrays are
+  values: reusing a renamed copy of the cache left the original uninitialized.
+  `EXP31` to `EXP34` fixed this.
+- A variant that fused key and nonce setup into one function measured
+  13,653.52 cycles but changed the interface structure and was not adopted.
+
+### Verification
+
+The [EXP34_P evidence](evidence/exp34p/) contains a complete software rerun
+of the released source and a SHA-256 manifest. Verify it from the repository
+root:
+
+    sha256sum -c docs/evidence/exp34p/source.sha256

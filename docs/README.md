@@ -28,7 +28,8 @@ and build commands. This index explains where the supporting material lives.
 | `verification/` | Additional safety-checker configurations |
 | `tools/` | Dependency preparation, analysis and CI routing; host tests in `tools/tests/` |
 | `benchmarks/raw/` | Historical v1.0.0 hardware logs and provenance metadata |
-| `benchmarks/exp23/` | Current EXP23 repeated logs, statistics and comparison chart |
+| `benchmarks/exp23/` | v1.1.0 (EXP23) repeated logs, statistics and comparison chart |
+| `experimental/exp38/` | Faster variant whose safety analysis did not complete; not the verified source |
 | `benchmarks/analysis/` | Statistics regenerated from those recorded logs |
 | `docs/evidence/` | Saved software-check logs and reports |
 | `.github/workflows/` | Hosted verification workflow |
@@ -40,13 +41,13 @@ The original course harness is fetched at the revision in
 
 ## Reading the evidence
 
-The current checked EXP23 source SHA-256 is
-`15bd8db6c8f8cefc278b8053320a680badf5093fa9c8f9141e0c18a74e5aca29`. The historical v1.0.0 source SHA-256 is
+The current checked EXP34_P (v1.2.0) source SHA-256 is
+`57a689acca902570ef0fea5fa5a753163a1cf7dd2731da296a4e897e5f8e9a06`. The v1.1.0 (EXP23) source SHA-256 is `15bd8db6c8f8cefc278b8053320a680badf5093fa9c8f9141e0c18a74e5aca29`. The historical v1.0.0 source SHA-256 is
 `d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84`.
 Compare source and configuration hashes when relating results across commits;
 a documentation-only commit need not produce a new firmware measurement.
 
-[EXP23 verification logs](evidence/exp23/) and [repeated hardware measurements](../benchmarks/exp23/README.md) document the current source.
+[EXP34_P verification logs](evidence/exp34p/) document the current source. [EXP23 logs](evidence/exp23/) and [repeated hardware measurements](../benchmarks/exp23/README.md) document v1.1.0.
 Historical [clean-clone logs](evidence/clean-clone/),
 [extended correctness evidence](evidence/extended/) and
 [extended safety evidence](evidence/extended-safety/) cover separate checks.

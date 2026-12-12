@@ -1,0 +1,4 @@
+# cmd: make check-ct
+# start: 2026-12-12T20:49:18Z
+(no output; exit 0)
+# end: 2026-12-12T20:49:18Z exit=0

@@ -118,7 +118,7 @@ evidence of an exploitable bug.
 The wider configurations live under `verification/configs/`. They retain the
 original configuration schema and expand only the public length intervals.
 Original course configurations remain unchanged. Both entry points have now passed the separate 0–1025 checks.
-Current evidence is preserved in [EXP23 logs](evidence/exp23/); the earlier
+Current evidence is preserved in [EXP34_P logs](evidence/exp34p/) and, for v1.1.0, [EXP23 logs](evidence/exp23/); the earlier
 `docs/evidence/extended-safety/` directory belongs to v1.0.0.
 
 ## Other limits

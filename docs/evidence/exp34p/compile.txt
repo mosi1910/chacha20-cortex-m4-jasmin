@@ -1,0 +1,6 @@
+# cmd: make compile
+# start: 2026-12-12T20:49:16Z
+warning: support of the ARMv7 architecture is experimental
+"src/chacha20.jazz", line 1478 (61-68)
+warning: unused variable msg_ptr.354
+# end: 2026-12-12T20:49:18Z exit=0

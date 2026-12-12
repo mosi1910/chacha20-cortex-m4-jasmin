@@ -1,0 +1,66 @@
+# EXP38_H_P0 safety analysis attempts (source SHA-256 c9268b91...)
+# None of these runs completed. No safety result is claimed for this source.
+
+== Attempt 1 and 2: Kali VM, 4 cores, 7.7 GB RAM, 953 MB swap, Jasmin 2025.06.3 (course Nix environment)
+Command (from the course assignment directory):
+  jasminc -arch=arm-m4 -slice=<function> -checksafety -safetyconfig src/checker_config_<function>.json src/chacha20.jazz
+
+Run summary as recorded on 2026-12-12:
+[11:11:45] start safety_crypto_stream
+[12:24:30] safety_crypto_stream exit=137 time=4365s
+[12:24:30] start safety_encrypt_bytes
+[14:12:12] safety_encrypt_bytes exit=137 time=6462s
+
+Kernel log (transcribed; truncated by the terminal):
+[Sat Dec 12 12:24:29 2026] Out of memory: Killed process 5437 (jasminc) total-vm:8583680kB, anon-rss:7609736kB
+[Sat Dec 12 14:12:11 2026] Out of memory: Killed process 33009 (jasminc) total-vm:8596528kB, anon-rss:7619216kB
+
+An earlier run on 2026-12-11 of the same source was also killed with exit status 137.
+
+== Attempt 3: macOS 27.2.1, Apple Silicon (arm64), 24 GB RAM, Jasmin 2025.06.3 built with opam
+Configuration: course checker_config_crypto_stream_chacha20_ietf.json, ct_len in [1; 256]
+Log (home directory paths removed):
+Sat Dec 12 13:07:59 CET 2026
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+25769803776
+<home>/.opam/jasmin/bin/jasminc
+Jasmin Compiler 2025.06.3
+source_sha256=c9268b912ad89580ec000d6fe36b97762fc49407b23884ce8a12e553a9882b90
+59a862337600d9587e9c7c1d64d1dd69e632f35e
+
+# cmd: jasminc -arch=arm-m4 -slice=crypto_stream_chacha20_ietf -checksafety -safetyconfig ../course/checker_config_crypto_stream_chacha20_ietf.json src/chacha20.jazz
+# start: 2026-12-12T12:07:59Z
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: ../course/checker_config_crypto_stream_chacha20_ietf.json
+"src/chacha20.jazz", line 2039 (68-75)
+warning: unused variable msg_ptr.364
+Checker configuration parameters:
+{ "input_range": { "ct_len": { "min": "1", "max": "256" } } }
+
+Analyzing function crypto_stream_chacha20_ietf
+time: command terminated abnormally
+    13855.68 real     13787.90 user        65.20 sys
+         13479133184  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            21876345  page reclaims
+                 224  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+               70463  involuntary context switches
+     215910232495330  instructions retired
+      49790458995052  cycles elapsed
+         22571664208  peak memory footprint
+
+The analysis was still running after 3 h 50 min (13,856 s) at full single-core
+CPU load, with a peak memory footprint of 22.6 GB, and was stopped by the
+operator. "command terminated abnormally" above is that stop, not a checker
+result. The remaining three checks were not started.

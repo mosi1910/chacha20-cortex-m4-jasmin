@@ -6,15 +6,35 @@ An optimized ChaCha20 IETF keystream implementation in **Jasmin 2025.06.3**
 for ARM Cortex-M4, developed for Engineering Cryptographic Software and tested
 on an STM32F407G-DISC1.
 
-**1,024 bytes in 19,900.606 cycles (19.43 cycles/byte)** with 4-byte-aligned
-output. This is a 19.95% reduction in cycles from the previous published
-baseline and meets the course target of 25,000 cycles.
+**1,024 bytes in 13,981.52 cycles (13.65 cycles/byte)** with 4-byte-aligned
+output (v1.2.0, `EXP34_P`). This is a 29.74% reduction from v1.1.0 (EXP23,
+19,900.606 cycles) and a 43.76% reduction from the first published baseline.
+
+A faster variant, `EXP38_H_P0`, reaches **13,660.53 cycles** and passes every
+correctness and hardware check, but its memory-safety analysis has not
+completed. It is published separately in [experimental/exp38](experimental/exp38/README.md)
+and is not the verified source.
 
 ## Performance
 
 Measured on STM32F407G-DISC1 with aligned output, using the course SysTick
 benchmark harness. The pinned HAL selects a 24 MHz clock with zero flash wait
 states. Harness timing overhead is included.
+
+| Version | Source | 1,024 B (cycles) | Cycles/byte | Reduction vs EXP23 | Memory safety |
+| --- | --- | ---: | ---: | ---: | --- |
+| v1.0.0 baseline | historical | 24,860.60 | 24.28 | | |
+| v1.1.0 (EXP23) | historical | 19,900.61 | 19.43 | | Passed |
+| **v1.2.0 (EXP34_P)** | [src/chacha20.jazz](src/chacha20.jazz) | **13,981.52** | **13.65** | **29.74%** | **Passed, 1–256 and 0–1,025 B** |
+| EXP38_H_P0 | [experimental](experimental/exp38/chacha20.jazz) | 13,660.53 | 13.34 | 31.36% | Not completed |
+
+The EXP34_P and EXP38_H_P0 values are single 100-call batch averages measured
+in the same board session as their predecessors; EXP23 and the baseline are
+means of ten batches. EXP34_P was measured only at 1,024 bytes. See the
+[EXP34_P evidence](docs/evidence/exp34p/) and the
+[optimization history](docs/optimization-history.md#after-exp23-the-v120-block-core).
+
+### v1.1.0 (EXP23) at other lengths
 
 | Keystream length | Published baseline (cycles) | EXP23 (cycles) | EXP23 cycles/byte | Cycle reduction |
 | --- | ---: | ---: | ---: | ---: |
@@ -47,11 +67,12 @@ bound is claimed for them. The standalone block function increased from
 The cipher retains the IETF 256-bit key, 96-bit nonce, 32-bit block counter and
 all 20 rounds. The optimized full-block paths use:
 
-- Eight register-resident state words and selective forwarding between
-  quarter-rounds to reduce stack traffic.
+- A cached block core for aligned streams of at least 128 bytes: rows a, b and d
+  of the state stay in registers, row c uses two registers, and the return
+  address is saved on the stack to free the link register.
+- Loads issued in groups, because isolated loads cost more on this board.
 - Deferred rotations folded into ARM ADD/EOR operands and unrolled double rounds.
-- Precomputation of three counter-independent first-round column quarter-rounds
-  for aligned streams of at least 128 bytes.
+- A 13-word counter-independent cache computed once per stream.
 - Fused feed-forward and aligned word output, with fixed offsets and counter reuse.
 - Sixteen consecutive cached block calls for exactly 1,024 aligned bytes,
   eliminating block-loop overhead.
@@ -65,14 +86,17 @@ processed using addition, XOR and fixed rotations.
 
 ## Verification
 
-| Check | Recorded EXP23 result | Evidence |
+| Check | Recorded EXP34_P result | Evidence |
 | --- | --- | --- |
-| Cortex-M4 compilation and plain constant time | Passed | [Full CI run](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48141526351) |
-| Course correctness tests | Passed in QEMU and on hardware | [QEMU](docs/evidence/exp23/qemu.txt), [board](docs/evidence/exp23/EXP23-board-correctness.txt) |
-| Extended differential tests | 708 cases passed | [OpenSSL comparison under QEMU](docs/evidence/exp23/test-extended-qemu.txt) |
-| Hardware boundary tests | 24 cases passed | [Lengths 1,023–1,025, offsets 0–3, both entry points](docs/evidence/exp23/EXP23-board-boundaries-38400.txt) |
-| Memory safety | Both entry points passed | [Original 1–256 B](docs/evidence/exp23/check-safety-1-256.txt), [extended 0–1,025 B](docs/evidence/exp23/check-safety-extended.txt) |
-| GitHub Actions | Passed | [Post-merge run](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48155138101) |
+| Cortex-M4 compilation and plain constant time | Passed | [Compile](docs/evidence/exp34p/compile.txt), [CT](docs/evidence/exp34p/check-ct.txt) |
+| Course correctness tests | Passed in QEMU | [Reference](docs/evidence/exp34p/test-reference.txt), [QEMU](docs/evidence/exp34p/test-qemu.txt) |
+| Extended differential tests | 708 cases passed | [OpenSSL comparison under QEMU](docs/evidence/exp34p/test-extended-qemu.txt) |
+| Hardware boundary tests | 72 cases passed | [Lengths 1,023–1,025, offsets 0–3, both entry points, three keys](docs/evidence/exp34p/board-boundaries-excerpt.txt) |
+| Memory safety | Both entry points passed | [Original 1–256 B](docs/evidence/exp34p/check-safety.txt), [extended 0–1,025 B](docs/evidence/exp34p/check-safety-extended.txt) |
+
+The software logs above are from one complete rerun of the exact EXP34_P source;
+the hardware boundary result is a transcription of the recorded terminal output.
+[EXP23 evidence](docs/evidence/exp23/) for v1.1.0 is retained unchanged.
 
 Safety results apply under the checker assumptions and caller preconditions.
 Functional tests provide evidence of correctness, not an exhaustive proof.
@@ -82,13 +106,13 @@ electromagnetic or fault attacks.
 Full CI uses the pinned course Nix environment, retains verification artifacts
 and runs without a board. Documentation-only pushes use a quick routing check.
 
-[EXP23 evidence and source checksum](docs/evidence/exp23/) ·
+[EXP34_P evidence and source checksum](docs/evidence/exp34p/) ·
 [CI details](docs/ci.md) · [Test coverage](tests/README.md) ·
 [Security model](docs/security.md)
 
 ## Verify with the published container
 
-The [v1.1.0 verification image](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/pkgs/container/chacha20-cortex-m4-jasmin-verify) runs on Linux AMD64 with Docker. It contains the released source and the pinned verification environment.
+The [v1.1.0 verification image](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/pkgs/container/chacha20-cortex-m4-jasmin-verify) runs on Linux AMD64 with Docker. It contains the v1.1.0 (EXP23) source and the pinned verification environment; no v1.2.0 image has been published.
 
 ```bash
 docker pull --platform linux/amd64 ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.1.0
@@ -123,7 +147,8 @@ make check-safety-extended
 ```
 
 These checks require **no physical board**. The first setup may download and
-build substantial dependencies; safety analysis can take several minutes.
+build substantial dependencies; for `EXP34_P` the two safety
+ranges took about 49 and 80 minutes on a 4-core, 12 GB VM.
 OpenSSL is the required independent oracle for the extended suite.
 `test-reference` checks the course Python model; the QEMU targets execute the
 compiled ARM implementation.
@@ -138,10 +163,10 @@ make test-benchmark-analysis
 
 The [EXP23 repeated benchmark](benchmarks/exp23/README.md) is archived separately.
 
-To verify that the published source matches the EXP23 checksum:
+To verify that the published source matches the EXP34_P checksum:
 
 ```bash
-sha256sum -c docs/evidence/exp23/source.sha256
+sha256sum -c docs/evidence/exp34p/source.sha256
 ```
 
 The source is [src/chacha20.jazz](src/chacha20.jazz). Setup fetches the course

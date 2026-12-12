@@ -77,7 +77,14 @@ correctness transport nor the benchmark handler is enlarged by this suite.
 
 All 708 default cases passed against the compiled ARM implementation under
 QEMU in the pinned environment. Host checks also exercised the reference
-mapping, protocol, and injected-failure detection. Current EXP23 QEMU evidence is [here](../docs/evidence/exp23/test-extended-qemu.txt).
+mapping, protocol, and injected-failure detection. Current EXP34_P QEMU evidence is [here](../docs/evidence/exp34p/test-extended-qemu.txt); EXP23 evidence is [here](../docs/evidence/exp23/test-extended-qemu.txt).
 The earlier evidence remains under `docs/evidence/extended/`. EXP23 additionally
 passed [24 hardware boundary tests](../docs/evidence/exp23/EXP23-board-boundaries-38400.txt)
 for lengths 1023–1025, offsets 0–3 and both streaming entry points.
+
+[`board_boundary.py`](board_boundary.py) runs the same boundary cases on the
+STM32F407G-DISC1 through the extended board firmware: lengths 1023–1025,
+offsets 0–3, both entry points and all three key/nonce patterns, 72 cases, each
+compared with OpenSSL. It refuses to run unless the firmware was built from the
+current `src/chacha20.jazz`. EXP34_P passed all 72
+([recorded excerpt](../docs/evidence/exp34p/board-boundaries-excerpt.txt)).

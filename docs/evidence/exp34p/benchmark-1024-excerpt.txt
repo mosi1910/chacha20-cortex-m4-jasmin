@@ -1,0 +1,14 @@
+# EXP34_P hardware benchmark: recorded excerpt
+# Source: terminal output recorded on 2026-12-10, STM32F407G-DISC1,
+# course SysTick harness, 100 calls of 1,024 aligned bytes per value.
+# The run compared seven function-placement variants of the same code
+# (K = key setup moved, I = IV setup moved, P = precompute moved).
+# P is EXP34_P, the released v1.2.0 source. The full board logs were not kept.
+K  1024B: 13982.53
+I  1024B: 14270.52
+P  1024B: 13981.52
+KI  1024B: 13982.52
+KP  1024B: 14270.53
+IP  1024B: 13982.52
+KIP  1024B: 14269.52
+best: P 13981.52
