@@ -6,13 +6,18 @@ An optimized ChaCha20 IETF keystream in **Jasmin 2025.06.3** for the ARM
 Cortex-M4, measured on real hardware (STM32F407G-DISC1) and checked with
 constant-time analysis, memory-safety analysis and 708 OpenSSL-compared tests.
 
+The first correct version needed **61,818.55 cycles** for 1,024 bytes. v1.2.0
+needs **13,981.52**: 77.38% fewer cycles, or **4.42× faster**, and passes every
+security check listed below.
+
 ![Cycles for 1,024 bytes by version](benchmarks/performance-v1.2.0.svg)
 
 ## At a glance
 
-- **Result:** v1.2.0 produces 1,024 bytes of keystream in **13,981.52 cycles
-  (13.65 cycles/byte)**, 43.76% fewer than the first baseline and 29.74% fewer
-  than v1.1.0.
+- **Result:** 1,024 bytes of keystream went from 61,818.55 cycles (60.37
+  cycles/byte) in the [first correct version](docs/evidence/first-correct/) to
+  **13,981.52 cycles (13.65 cycles/byte)** in v1.2.0: 43.76% fewer than the
+  v1.0.0 release and 29.74% fewer than v1.1.0.
 - **Verified:** constant-time checks, memory-safety analysis for 0–1,025-byte
   inputs, the course tests in QEMU, 708 extended cases against OpenSSL and 72
   board boundary cases. CI repeats the full chain on every source change.
@@ -38,6 +43,7 @@ states. Harness timing overhead is included.
 
 | Version | Source | 1,024 B (cycles) | Cycles/byte | Reduction vs EXP23 | Memory safety |
 | --- | --- | ---: | ---: | ---: | --- |
+| First correct version | [evidence](docs/evidence/first-correct/) | 61,818.55 | 60.37 | | |
 | v1.0.0 baseline | historical | 24,860.60 | 24.28 | | |
 | v1.1.0 (EXP23) | historical | 19,900.61 | 19.43 | | Passed |
 | **v1.2.0 (EXP34_P)** | [src/chacha20.jazz](src/chacha20.jazz) | **13,981.52** | **13.65** | **29.74%** | **Passed, 1–256 and 0–1,025 B** |
