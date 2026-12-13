@@ -2,18 +2,33 @@
 
 [![Build and Verify](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/workflows/ci.yml)
 
-An optimized ChaCha20 IETF keystream implementation in **Jasmin 2025.06.3**
-for ARM Cortex-M4, developed for Engineering Cryptographic Software and tested
-on an STM32F407G-DISC1.
+An optimized ChaCha20 IETF keystream in **Jasmin 2025.06.3** for the ARM
+Cortex-M4, measured on real hardware (STM32F407G-DISC1) and checked with
+constant-time analysis, memory-safety analysis and 708 OpenSSL-compared tests.
 
-**1,024 bytes in 13,981.52 cycles (13.65 cycles/byte)** with 4-byte-aligned
-output (v1.2.0, `EXP34_P`). This is a 29.74% reduction from v1.1.0 (EXP23,
-19,900.606 cycles) and a 43.76% reduction from the first published baseline.
+![Cycles for 1,024 bytes by version](benchmarks/performance-v1.2.0.svg)
 
-A faster variant, `EXP38_H_P0`, reaches **13,660.53 cycles** and passes every
-correctness and hardware check, but its memory-safety analysis has not
-completed. It is published separately in [experimental/exp38](experimental/exp38/README.md)
-and is not the verified source.
+## At a glance
+
+- **Result:** v1.2.0 produces 1,024 bytes of keystream in **13,981.52 cycles
+  (13.65 cycles/byte)**, 43.76% fewer than the first baseline and 29.74% fewer
+  than v1.1.0.
+- **Verified:** constant-time checks, memory-safety analysis for 0–1,025-byte
+  inputs, the course tests in QEMU, 708 extended cases against OpenSSL and 72
+  board boundary cases. CI repeats the full chain on every source change.
+- **Reproducible:** pinned Nix toolchain, a published [Docker verification
+  image](#verify-with-the-published-container), checksummed sources and raw
+  benchmark logs.
+- **Skills shown:** low-level ARM optimization in a verified-crypto language,
+  side-channel-aware engineering, formal safety tooling, hardware
+  benchmarking, CI/CD with GitHub Actions, Nix and Docker.
+
+A faster experimental variant reaches **13,660.53 cycles**; it passes every
+correctness and hardware check, but its memory-safety analysis did not
+complete, so it is published separately in
+[experimental/exp38](experimental/exp38/README.md) and is not the verified
+source. The project started from a course assignment template; see
+[Attribution](#attribution) and [NOTICE.md](NOTICE.md).
 
 ## Performance
 
@@ -34,33 +49,8 @@ means of ten batches. EXP34_P was measured only at 1,024 bytes. See the
 [EXP34_P evidence](docs/evidence/exp34p/) and the
 [optimization history](docs/optimization-history.md#after-exp23-the-v120-block-core).
 
-### v1.1.0 (EXP23) at other lengths
-
-| Keystream length | Published baseline (cycles) | EXP23 (cycles) | EXP23 cycles/byte | Cycle reduction |
-| --- | ---: | ---: | ---: | ---: |
-| 64 B | 1,880.56 | 1,567.53 | 24.49 | 16.65% |
-| 128 B | 3,412.52 | 2,701.53 | 21.11 | 20.83% |
-| 256 B | 6,476.52 | 5,179.53 | 20.23 | 20.03% |
-| **1,024 B** | 24,860.60 | **19,900.61** | 19.43 | 19.95% |
-
-Both versions are summarized over ten 100-call batches per operation.
-All ten EXP23 1,024-byte batch averages are below 20,000 cycles
-(range 19,900.53–19,900.91; sample SD 0.160222 cycles). A same-session A/B/A comparison for the
-last optimization recorded **20,059.53 → 19,900.53 → 20,059.53 cycles** per
-1,024-byte call. These are batch averages, not individual-call worst-case bounds.
-
-The sub-20,000 result applies to exactly 1,024 bytes with 4-byte-aligned output.
-Other lengths and unaligned destinations are supported; no equivalent timing
-bound is claimed for them. The standalone block function increased from
-1,912.54 to 1,964.54 cycles. Stack usage was not measured.
-
-[Optimization history](docs/optimization-history.md) ·
-[EXP23 hardware logs](docs/evidence/exp23/EXP23-board.txt) ·
-[A/B/A results](docs/evidence/exp23/results-1024.txt) ·
-[Repeated EXP23 results and raw logs](benchmarks/exp23/README.md) ·
-[Historical benchmark analysis and methodology](benchmarks/README.md)
-
-![Baseline vs EXP23 mean cycles](benchmarks/exp23/performance.svg)
+v1.1.0 (EXP23) results at 64, 128 and 256 bytes, the A/B/A comparison and the
+raw logs are in [benchmarks/exp23](benchmarks/exp23/README.md#exp23-at-other-lengths).
 
 ## Implementation
 
