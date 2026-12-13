@@ -10,6 +10,10 @@ The first correct version needed **61,818.55 cycles** for 1,024 bytes. v1.2.0
 needs **13,981.52**: 77.38% fewer cycles, or **4.42× faster**, and passes every
 security check listed below.
 
+The course target was **below 25,000 cycles**, which v1.0.0 met at 24,860.60.
+Everything after that, v1.1.0 and v1.2.0, was optional work beyond the
+assignment: a further 43.76% reduction.
+
 ![Cycles for 1,024 bytes by version](benchmarks/performance-v1.2.0.svg)
 
 ## At a glance
@@ -44,7 +48,7 @@ states. Harness timing overhead is included.
 | Version | Source | 1,024 B (cycles) | Cycles/byte | Reduction vs EXP23 | Memory safety |
 | --- | --- | ---: | ---: | ---: | --- |
 | First correct version | [evidence](docs/evidence/first-correct/) | 61,818.55 | 60.37 | | |
-| v1.0.0 baseline | historical | 24,860.60 | 24.28 | | |
+| v1.0.0 (met the course target of < 25,000) | historical | 24,860.60 | 24.28 | | |
 | v1.1.0 (EXP23) | historical | 19,900.61 | 19.43 | | Passed |
 | **v1.2.0 (EXP34_P)** | [src/chacha20.jazz](src/chacha20.jazz) | **13,981.52** | **13.65** | **29.74%** | **Passed, 1–256 and 0–1,025 B** |
 | EXP38_H_P0 | [experimental](experimental/exp38/chacha20.jazz) | 13,660.53 | 13.34 | 31.36% | Not completed |
