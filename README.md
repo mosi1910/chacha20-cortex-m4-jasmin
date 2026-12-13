@@ -112,15 +112,15 @@ and runs without a board. Documentation-only pushes use a quick routing check.
 
 ## Verify with the published container
 
-The [v1.1.0 verification image](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/pkgs/container/chacha20-cortex-m4-jasmin-verify) runs on Linux AMD64 with Docker. It contains the v1.1.0 (EXP23) source and the pinned verification environment; no v1.2.0 image has been published.
+The [v1.2.0 verification image](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/pkgs/container/chacha20-cortex-m4-jasmin-verify) runs on Linux AMD64 with Docker. It contains the v1.2.0 (`EXP34_P`) source and the pinned verification environment. The v1.1.0 image (EXP23) remains available under the `v1.1.0` tag.
 
 ```bash
-docker pull --platform linux/amd64 ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.1.0
+docker pull --platform linux/amd64 ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.2.0
 docker run --rm --platform linux/amd64 --network none \
-  ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.1.0 verify-full
+  ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.2.0 verify-full
 ```
 
-The [package workflow](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48276073017) passed compilation, constant-time checks, reference tests, QEMU tests, and safety analysis before publishing the image. QEMU verification runs in the container. The STM32F407 cycle counts above come from physical hardware measurements.
+The [package workflow](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/49039175962) passed compilation, constant-time checks, reference tests, QEMU tests, and safety analysis before publishing the image. QEMU verification runs in the container. The STM32F407 cycle counts above come from physical hardware measurements.
 
 ## Build and reproduce
 
