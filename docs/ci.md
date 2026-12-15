@@ -61,7 +61,7 @@ The host package version is not pinned by the course flake. The ARM compiler,
 Jasmin, QEMU, and course Python environment come from that flake and lock file.
 
 The first toolchain realization may download many dependencies and build
-Jasmin. The job has a 360-minute timeout, because the two safety ranges together took about two hours and ten minutes on the author's 12 GB VM, and limits Nix to two concurrent jobs
+Jasmin. The job has a 360-minute timeout, because the two safety ranges together can take more than three hours on the author's 12 GB VM, and limits Nix to two concurrent jobs
 and two build cores. There is no project-managed writable binary cache or
 shared cache configured here. Normal Nix substitution behavior still applies.
 The action installer pins Nix through its own pinned release; this can differ

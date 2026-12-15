@@ -8,7 +8,7 @@ ten column/diagonal double rounds, adds the original state modulo 2^32, and
 serializes the result.
 
 Key setup reads eight little-endian words from the key; IV setup sets the
-counter to zero and reads three little-endian nonce words. EXP23 uses typed
+counter to zero and reads three little-endian nonce words. The setup functions use typed
 word accesses at fixed byte offsets. The stream function increments state word 12 after
 each generated block, including a partial final block. It follows the supplied
 interface's 32-bit arithmetic; it does not provide counter-exhaustion errors.
@@ -20,9 +20,8 @@ message. This naming is retained to preserve the original ABI and tests.
 
 | Condition | Path | Output |
 | --- | --- | --- |
-| Aligned output; request of 64–127 bytes | `chacha20_block_words` | Aligned full-block stores; byte fallback for any tail |
-| Aligned output; request of at least 128 bytes | `chacha20_precompute` and `chacha20_block_words_cached` | Reuse three counter-independent initial quarter-rounds; full blocks via loop and tail via fallback |
-| Aligned output; exactly 1,024 bytes | Sixteen calls to `chacha20_block_words_cached` | Straight-line full-block path without the block loop |
+| Aligned output; at least 128 bytes left | `chacha20_blocks_cached` | Two blocks per loop pass, reusing the counter-independent first-round values |
+| Aligned output; one full block left | `chacha20_block_words` | Aligned word stores |
 | Unaligned destination, or a final short block | `chacha20_block` and buffer copy | Byte stores for exactly the requested number of bytes |
 
 The address alignment and remaining length are public. The branch selecting
@@ -30,7 +29,12 @@ these paths does not depend on key bytes or intermediate state words.
 
 ## Register allocation
 
-The aligned core retains words 0–7 in eight Jasmin `reg u32` variables. Words
+The stream core `chacha20_blocks_cached` keeps rows a, b and d (twelve words) in
+registers and moves row c through two more. The return address is saved on the
+stack so that the link register is free. The rest of this section describes the
+single-block functions, which use an older plan.
+
+They retain words 0–7 in eight Jasmin `reg u32` variables. Words
 8–15 occupy an eight-word stack array. Quarter-round scheduling forwards selected words across round boundaries,
 avoiding some stack round trips. The cached core loads initial words at first
 use and fuses final diagonal groups with output.
@@ -76,7 +80,7 @@ implementation does not rely on multiplication or UMAAL/UMLAL intrinsics.
 
 The table above describes the first published implementation. Subsequent
 EXP23 improvements and rejected experiments are recorded in the
-[optimization history](optimization-history.md). The standalone block cost
+[optimization history](optimization-history.md), as are v1.2.0 and v1.3.0. The standalone block cost
 was initially 3299.56 cycles, 1912.54 cycles in v1.0.0, and 1964.54 cycles in
 EXP23. Streaming uses a different core: the repeated 1,024-byte mean fell from
 24,860.598 to 19,900.606 cycles. No end-to-end ratio against the earlier

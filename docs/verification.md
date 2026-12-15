@@ -1,14 +1,38 @@
 # Verification record
 
-Current EXP34_P (v1.2.0) source SHA-256:
+Current EXP46 (v1.3.0) source SHA-256:
 
 ```text
-57a689acca902570ef0fea5fa5a753163a1cf7dd2731da296a4e897e5f8e9a06
+f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
 ```
 
 Native development used Kali, Jasmin 2025.06.3, ARM GCC 13.3, QEMU, OpenOCD and STM32F407G-DISC1. Hosted software checks use the pinned course environment. Physical-board evidence was supplied by the author.
 
-## Current EXP34_P results
+## Current EXP46 results
+
+| Property | Result | Evidence |
+| --- | --- | --- |
+| Compilation and plain constant time | Passed | [Compile](evidence/exp46/compile.txt), [CT log](evidence/exp46/check-ct.txt) |
+| Course correctness | Passed in QEMU and on the board | [Reference model](evidence/exp46/test-reference.txt), [QEMU](evidence/exp46/test-qemu.txt), [board](evidence/exp46/test-board.txt) |
+| Differential tests | All 708 passed under QEMU | [OpenSSL comparison](evidence/exp46/test-extended-qemu.txt) |
+| Hardware boundary correctness | All 72 passed in three of six runs; one damaged serial answer in each of the others | [All runs and control runs](evidence/exp46/board-boundaries.txt) |
+| Original memory safety | Both entry points passed, 1–256 | [Checker log](evidence/exp46/check-safety.txt) |
+| Extended memory safety | Both entry points passed, 0–1025 | [Checker log](evidence/exp46/check-safety-extended.txt), [report](evidence/exp46/extended-safety/report.json) |
+| Hardware performance | 13,204.53 cycles per aligned 1,024-byte call in two separately flashed 100-call batches | [Benchmark log](evidence/exp46/benchmark.txt), [v1.2.0 in the same session](evidence/exp46/benchmark-exp34p.txt) |
+| Other lengths and offsets | 15 lengths at offsets 0 and 1, compared with v1.2.0 | [Cycle-counter measurements](evidence/exp46/lengths-and-offsets.txt) |
+
+### Failed cases in the board boundary runs
+
+The board sends each answer as text over a serial adapter, and the adapter
+sometimes drops characters. To separate this from a wrong keystream, the 72
+cases were run again in three rounds that alternated v1.2.0, v1.3.0 and a later
+development version. For every failed case the received text was compared with the
+expected text: it was always the correct keystream with characters missing,
+and the same case passed when asked again. v1.2.0 was affected in the same way.
+The QEMU suite, which has no serial adapter, passes all of these lengths and
+offsets.
+
+## Previous EXP34_P (v1.2.0) results
 
 | Property | Result | Evidence |
 | --- | --- | --- |
@@ -22,7 +46,7 @@ Native development used Kali, Jasmin 2025.06.3, ARM GCC 13.3, QEMU, OpenOCD and 
 
 The software logs come from one complete rerun of the exact source on the author's Kali machine. The hardware results are transcriptions of the recorded terminal output; the full board logs were not retained. The course board correctness suite and other benchmark lengths were not rerun for EXP34_P.
 
-A faster variant that did not complete safety analysis is documented in [experimental/exp38](../experimental/exp38/README.md).
+A variant that did not complete safety analysis is documented in [experimental/exp38](../experimental/exp38/README.md).
 
 ## Previous EXP23 (v1.1.0) results
 
@@ -69,7 +93,7 @@ every possible 32-bit length. The experimental-ARM and unused-`msg_ptr`
 warnings were nonfatal. A possible safety violation is an obligation to
 investigate, not automatically a demonstrated vulnerability.
 
-## Current hardware performance
+## EXP23 (v1.1.0) repeated hardware performance
 
 | Statistic, 1024 B | Cycles/call |
 | --- | ---: |
@@ -119,6 +143,7 @@ EXP23 full verification passed in [run 48141526351](https://github.com/mosi1910/
 - [Clean clone](evidence/clean-clone/), [extended correctness](evidence/extended/) and [extended safety](evidence/extended-safety/) cover the first published source, SHA-256 `d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84`.
 - [EXP23 evidence](evidence/exp23/) covers the optimized source and its boundary tests and A/B/A measurement.
 - [EXP34_P evidence](evidence/exp34p/) covers the v1.2.0 source.
+- [EXP46 evidence](evidence/exp46/) covers the v1.3.0 source.
 - [Repeated EXP23 results](../benchmarks/exp23/README.md) cover ten further 100-call batches per operation.
 
 Recorded results remain tied to their inputs; documentation cleanup does not create new checker evidence.

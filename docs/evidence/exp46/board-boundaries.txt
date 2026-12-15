@@ -1,0 +1,497 @@
+# Hardware boundary test of EXP46 (v1.3.0) on STM32F407G-DISC1: all six complete runs.
+# cmd: python3 tests/board_boundary.py /dev/ttyUSB0 38400
+
+# ---- run 1, finished 2026-12-15T20:12:27Z ----
+source sha256 f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
+BoardPlatform (self, port: Optional[str] = None, baudrate: int = 115200, timeout: float = 5.0)
+PASS mode=S length=1023 offset=0 key=0000..
+PASS mode=E length=1023 offset=0 key=0000..
+PASS mode=S length=1023 offset=1 key=0000..
+PASS mode=E length=1023 offset=1 key=0000..
+PASS mode=S length=1023 offset=2 key=0000..
+PASS mode=E length=1023 offset=2 key=0000..
+PASS mode=S length=1023 offset=3 key=0000..
+PASS mode=E length=1023 offset=3 key=0000..
+PASS mode=S length=1024 offset=0 key=0000..
+PASS mode=E length=1024 offset=0 key=0000..
+PASS mode=S length=1024 offset=1 key=0000..
+PASS mode=E length=1024 offset=1 key=0000..
+PASS mode=S length=1024 offset=2 key=0000..
+PASS mode=E length=1024 offset=2 key=0000..
+PASS mode=S length=1024 offset=3 key=0000..
+PASS mode=E length=1024 offset=3 key=0000..
+PASS mode=S length=1025 offset=0 key=0000..
+PASS mode=E length=1025 offset=0 key=0000..
+PASS mode=S length=1025 offset=1 key=0000..
+PASS mode=E length=1025 offset=1 key=0000..
+PASS mode=S length=1025 offset=2 key=0000..
+PASS mode=E length=1025 offset=2 key=0000..
+PASS mode=S length=1025 offset=3 key=0000..
+PASS mode=E length=1025 offset=3 key=0000..
+PASS mode=S length=1023 offset=0 key=0001..
+PASS mode=E length=1023 offset=0 key=0001..
+PASS mode=S length=1023 offset=1 key=0001..
+PASS mode=E length=1023 offset=1 key=0001..
+PASS mode=S length=1023 offset=2 key=0001..
+PASS mode=E length=1023 offset=2 key=0001..
+PASS mode=S length=1023 offset=3 key=0001..
+PASS mode=E length=1023 offset=3 key=0001..
+PASS mode=S length=1024 offset=0 key=0001..
+PASS mode=E length=1024 offset=0 key=0001..
+PASS mode=S length=1024 offset=1 key=0001..
+PASS mode=E length=1024 offset=1 key=0001..
+PASS mode=S length=1024 offset=2 key=0001..
+PASS mode=E length=1024 offset=2 key=0001..
+PASS mode=S length=1024 offset=3 key=0001..
+PASS mode=E length=1024 offset=3 key=0001..
+PASS mode=S length=1025 offset=0 key=0001..
+PASS mode=E length=1025 offset=0 key=0001..
+PASS mode=S length=1025 offset=1 key=0001..
+PASS mode=E length=1025 offset=1 key=0001..
+PASS mode=S length=1025 offset=2 key=0001..
+PASS mode=E length=1025 offset=2 key=0001..
+PASS mode=S length=1025 offset=3 key=0001..
+PASS mode=E length=1025 offset=3 key=0001..
+PASS mode=S length=1023 offset=0 key=ffff..
+PASS mode=E length=1023 offset=0 key=ffff..
+PASS mode=S length=1023 offset=1 key=ffff..
+PASS mode=E length=1023 offset=1 key=ffff..
+PASS mode=S length=1023 offset=2 key=ffff..
+PASS mode=E length=1023 offset=2 key=ffff..
+PASS mode=S length=1023 offset=3 key=ffff..
+PASS mode=E length=1023 offset=3 key=ffff..
+PASS mode=S length=1024 offset=0 key=ffff..
+PASS mode=E length=1024 offset=0 key=ffff..
+PASS mode=S length=1024 offset=1 key=ffff..
+PASS mode=E length=1024 offset=1 key=ffff..
+PASS mode=S length=1024 offset=2 key=ffff..
+PASS mode=E length=1024 offset=2 key=ffff..
+PASS mode=S length=1024 offset=3 key=ffff..
+PASS mode=E length=1024 offset=3 key=ffff..
+PASS mode=S length=1025 offset=0 key=ffff..
+PASS mode=E length=1025 offset=0 key=ffff..
+PASS mode=S length=1025 offset=1 key=ffff..
+PASS mode=E length=1025 offset=1 key=ffff..
+PASS mode=S length=1025 offset=2 key=ffff..
+PASS mode=E length=1025 offset=2 key=ffff..
+PASS mode=S length=1025 offset=3 key=ffff..
+PASS mode=E length=1025 offset=3 key=ffff..
+PASS: 72/72 board boundary cases passed
+
+# ---- run 2, finished 2026-12-15T20:13:10Z ----
+source sha256 f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
+BoardPlatform (self, port: Optional[str] = None, baudrate: int = 115200, timeout: float = 5.0)
+PASS mode=S length=1023 offset=0 key=0000..
+PASS mode=E length=1023 offset=0 key=0000..
+PASS mode=S length=1023 offset=1 key=0000..
+PASS mode=E length=1023 offset=1 key=0000..
+PASS mode=S length=1023 offset=2 key=0000..
+PASS mode=E length=1023 offset=2 key=0000..
+PASS mode=S length=1023 offset=3 key=0000..
+PASS mode=E length=1023 offset=3 key=0000..
+PASS mode=S length=1024 offset=0 key=0000..
+PASS mode=E length=1024 offset=0 key=0000..
+PASS mode=S length=1024 offset=1 key=0000..
+PASS mode=E length=1024 offset=1 key=0000..
+PASS mode=S length=1024 offset=2 key=0000..
+PASS mode=E length=1024 offset=2 key=0000..
+PASS mode=S length=1024 offset=3 key=0000..
+PASS mode=E length=1024 offset=3 key=0000..
+PASS mode=S length=1025 offset=0 key=0000..
+PASS mode=E length=1025 offset=0 key=0000..
+PASS mode=S length=1025 offset=1 key=0000..
+PASS mode=E length=1025 offset=1 key=0000..
+PASS mode=S length=1025 offset=2 key=0000..
+PASS mode=E length=1025 offset=2 key=0000..
+PASS mode=S length=1025 offset=3 key=0000..
+PASS mode=E length=1025 offset=3 key=0000..
+PASS mode=S length=1023 offset=0 key=0001..
+PASS mode=E length=1023 offset=0 key=0001..
+PASS mode=S length=1023 offset=1 key=0001..
+PASS mode=E length=1023 offset=1 key=0001..
+PASS mode=S length=1023 offset=2 key=0001..
+PASS mode=E length=1023 offset=2 key=0001..
+PASS mode=S length=1023 offset=3 key=0001..
+PASS mode=E length=1023 offset=3 key=0001..
+PASS mode=S length=1024 offset=0 key=0001..
+PASS mode=E length=1024 offset=0 key=0001..
+PASS mode=S length=1024 offset=1 key=0001..
+PASS mode=E length=1024 offset=1 key=0001..
+PASS mode=S length=1024 offset=2 key=0001..
+PASS mode=E length=1024 offset=2 key=0001..
+PASS mode=S length=1024 offset=3 key=0001..
+PASS mode=E length=1024 offset=3 key=0001..
+PASS mode=S length=1025 offset=0 key=0001..
+PASS mode=E length=1025 offset=0 key=0001..
+PASS mode=S length=1025 offset=1 key=0001..
+PASS mode=E length=1025 offset=1 key=0001..
+PASS mode=S length=1025 offset=2 key=0001..
+PASS mode=E length=1025 offset=2 key=0001..
+PASS mode=S length=1025 offset=3 key=0001..
+PASS mode=E length=1025 offset=3 key=0001..
+PASS mode=S length=1023 offset=0 key=ffff..
+PASS mode=E length=1023 offset=0 key=ffff..
+PASS mode=S length=1023 offset=1 key=ffff..
+PASS mode=E length=1023 offset=1 key=ffff..
+PASS mode=S length=1023 offset=2 key=ffff..
+PASS mode=E length=1023 offset=2 key=ffff..
+PASS mode=S length=1023 offset=3 key=ffff..
+PASS mode=E length=1023 offset=3 key=ffff..
+PASS mode=S length=1024 offset=0 key=ffff..
+PASS mode=E length=1024 offset=0 key=ffff..
+PASS mode=S length=1024 offset=1 key=ffff..
+PASS mode=E length=1024 offset=1 key=ffff..
+PASS mode=S length=1024 offset=2 key=ffff..
+PASS mode=E length=1024 offset=2 key=ffff..
+PASS mode=S length=1024 offset=3 key=ffff..
+PASS mode=E length=1024 offset=3 key=ffff..
+PASS mode=S length=1025 offset=0 key=ffff..
+PASS mode=E length=1025 offset=0 key=ffff..
+PASS mode=S length=1025 offset=1 key=ffff..
+PASS mode=E length=1025 offset=1 key=ffff..
+PASS mode=S length=1025 offset=2 key=ffff..
+PASS mode=E length=1025 offset=2 key=ffff..
+PASS mode=S length=1025 offset=3 key=ffff..
+PASS mode=E length=1025 offset=3 key=ffff..
+PASS: 72/72 board boundary cases passed
+
+# ---- run 3, finished 2026-12-15T20:13:53Z ----
+source sha256 f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
+BoardPlatform (self, port: Optional[str] = None, baudrate: int = 115200, timeout: float = 5.0)
+PASS mode=S length=1023 offset=0 key=0000..
+PASS mode=E length=1023 offset=0 key=0000..
+PASS mode=S length=1023 offset=1 key=0000..
+PASS mode=E length=1023 offset=1 key=0000..
+PASS mode=S length=1023 offset=2 key=0000..
+PASS mode=E length=1023 offset=2 key=0000..
+FAIL Malformed firmware response mode=S length=1023 offset=3 key=0000..
+PASS mode=E length=1023 offset=3 key=0000..
+PASS mode=S length=1024 offset=0 key=0000..
+PASS mode=E length=1024 offset=0 key=0000..
+PASS mode=S length=1024 offset=1 key=0000..
+PASS mode=E length=1024 offset=1 key=0000..
+PASS mode=S length=1024 offset=2 key=0000..
+PASS mode=E length=1024 offset=2 key=0000..
+PASS mode=S length=1024 offset=3 key=0000..
+PASS mode=E length=1024 offset=3 key=0000..
+PASS mode=S length=1025 offset=0 key=0000..
+PASS mode=E length=1025 offset=0 key=0000..
+PASS mode=S length=1025 offset=1 key=0000..
+PASS mode=E length=1025 offset=1 key=0000..
+PASS mode=S length=1025 offset=2 key=0000..
+PASS mode=E length=1025 offset=2 key=0000..
+PASS mode=S length=1025 offset=3 key=0000..
+PASS mode=E length=1025 offset=3 key=0000..
+PASS mode=S length=1023 offset=0 key=0001..
+PASS mode=E length=1023 offset=0 key=0001..
+PASS mode=S length=1023 offset=1 key=0001..
+PASS mode=E length=1023 offset=1 key=0001..
+PASS mode=S length=1023 offset=2 key=0001..
+PASS mode=E length=1023 offset=2 key=0001..
+PASS mode=S length=1023 offset=3 key=0001..
+PASS mode=E length=1023 offset=3 key=0001..
+PASS mode=S length=1024 offset=0 key=0001..
+PASS mode=E length=1024 offset=0 key=0001..
+PASS mode=S length=1024 offset=1 key=0001..
+PASS mode=E length=1024 offset=1 key=0001..
+PASS mode=S length=1024 offset=2 key=0001..
+PASS mode=E length=1024 offset=2 key=0001..
+PASS mode=S length=1024 offset=3 key=0001..
+PASS mode=E length=1024 offset=3 key=0001..
+PASS mode=S length=1025 offset=0 key=0001..
+PASS mode=E length=1025 offset=0 key=0001..
+PASS mode=S length=1025 offset=1 key=0001..
+PASS mode=E length=1025 offset=1 key=0001..
+PASS mode=S length=1025 offset=2 key=0001..
+PASS mode=E length=1025 offset=2 key=0001..
+PASS mode=S length=1025 offset=3 key=0001..
+PASS mode=E length=1025 offset=3 key=0001..
+PASS mode=S length=1023 offset=0 key=ffff..
+PASS mode=E length=1023 offset=0 key=ffff..
+PASS mode=S length=1023 offset=1 key=ffff..
+PASS mode=E length=1023 offset=1 key=ffff..
+PASS mode=S length=1023 offset=2 key=ffff..
+PASS mode=E length=1023 offset=2 key=ffff..
+PASS mode=S length=1023 offset=3 key=ffff..
+PASS mode=E length=1023 offset=3 key=ffff..
+PASS mode=S length=1024 offset=0 key=ffff..
+PASS mode=E length=1024 offset=0 key=ffff..
+PASS mode=S length=1024 offset=1 key=ffff..
+PASS mode=E length=1024 offset=1 key=ffff..
+PASS mode=S length=1024 offset=2 key=ffff..
+PASS mode=E length=1024 offset=2 key=ffff..
+PASS mode=S length=1024 offset=3 key=ffff..
+PASS mode=E length=1024 offset=3 key=ffff..
+PASS mode=S length=1025 offset=0 key=ffff..
+PASS mode=E length=1025 offset=0 key=ffff..
+PASS mode=S length=1025 offset=1 key=ffff..
+PASS mode=E length=1025 offset=1 key=ffff..
+PASS mode=S length=1025 offset=2 key=ffff..
+PASS mode=E length=1025 offset=2 key=ffff..
+PASS mode=S length=1025 offset=3 key=ffff..
+PASS mode=E length=1025 offset=3 key=ffff..
+FAIL: 71/72 board boundary cases passed
+
+# ---- run 4, finished 2026-12-15T22:51:33Z ----
+source sha256 f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
+BoardPlatform (self, port: Optional[str] = None, baudrate: int = 115200, timeout: float = 5.0)
+PASS mode=S length=1023 offset=0 key=0000..
+PASS mode=E length=1023 offset=0 key=0000..
+PASS mode=S length=1023 offset=1 key=0000..
+PASS mode=E length=1023 offset=1 key=0000..
+PASS mode=S length=1023 offset=2 key=0000..
+PASS mode=E length=1023 offset=2 key=0000..
+PASS mode=S length=1023 offset=3 key=0000..
+PASS mode=E length=1023 offset=3 key=0000..
+PASS mode=S length=1024 offset=0 key=0000..
+PASS mode=E length=1024 offset=0 key=0000..
+PASS mode=S length=1024 offset=1 key=0000..
+PASS mode=E length=1024 offset=1 key=0000..
+PASS mode=S length=1024 offset=2 key=0000..
+PASS mode=E length=1024 offset=2 key=0000..
+PASS mode=S length=1024 offset=3 key=0000..
+PASS mode=E length=1024 offset=3 key=0000..
+PASS mode=S length=1025 offset=0 key=0000..
+PASS mode=E length=1025 offset=0 key=0000..
+PASS mode=S length=1025 offset=1 key=0000..
+PASS mode=E length=1025 offset=1 key=0000..
+FAIL Keystream mismatch at byte 249; lengths 974/1025 mode=S length=1025 offset=2 key=0000..
+PASS mode=E length=1025 offset=2 key=0000..
+PASS mode=S length=1025 offset=3 key=0000..
+PASS mode=E length=1025 offset=3 key=0000..
+PASS mode=S length=1023 offset=0 key=0001..
+PASS mode=E length=1023 offset=0 key=0001..
+PASS mode=S length=1023 offset=1 key=0001..
+PASS mode=E length=1023 offset=1 key=0001..
+PASS mode=S length=1023 offset=2 key=0001..
+PASS mode=E length=1023 offset=2 key=0001..
+PASS mode=S length=1023 offset=3 key=0001..
+PASS mode=E length=1023 offset=3 key=0001..
+PASS mode=S length=1024 offset=0 key=0001..
+PASS mode=E length=1024 offset=0 key=0001..
+PASS mode=S length=1024 offset=1 key=0001..
+PASS mode=E length=1024 offset=1 key=0001..
+PASS mode=S length=1024 offset=2 key=0001..
+PASS mode=E length=1024 offset=2 key=0001..
+PASS mode=S length=1024 offset=3 key=0001..
+PASS mode=E length=1024 offset=3 key=0001..
+PASS mode=S length=1025 offset=0 key=0001..
+PASS mode=E length=1025 offset=0 key=0001..
+PASS mode=S length=1025 offset=1 key=0001..
+PASS mode=E length=1025 offset=1 key=0001..
+PASS mode=S length=1025 offset=2 key=0001..
+PASS mode=E length=1025 offset=2 key=0001..
+PASS mode=S length=1025 offset=3 key=0001..
+PASS mode=E length=1025 offset=3 key=0001..
+PASS mode=S length=1023 offset=0 key=ffff..
+PASS mode=E length=1023 offset=0 key=ffff..
+PASS mode=S length=1023 offset=1 key=ffff..
+PASS mode=E length=1023 offset=1 key=ffff..
+PASS mode=S length=1023 offset=2 key=ffff..
+PASS mode=E length=1023 offset=2 key=ffff..
+PASS mode=S length=1023 offset=3 key=ffff..
+PASS mode=E length=1023 offset=3 key=ffff..
+PASS mode=S length=1024 offset=0 key=ffff..
+PASS mode=E length=1024 offset=0 key=ffff..
+PASS mode=S length=1024 offset=1 key=ffff..
+PASS mode=E length=1024 offset=1 key=ffff..
+PASS mode=S length=1024 offset=2 key=ffff..
+PASS mode=E length=1024 offset=2 key=ffff..
+PASS mode=S length=1024 offset=3 key=ffff..
+PASS mode=E length=1024 offset=3 key=ffff..
+PASS mode=S length=1025 offset=0 key=ffff..
+PASS mode=E length=1025 offset=0 key=ffff..
+PASS mode=S length=1025 offset=1 key=ffff..
+PASS mode=E length=1025 offset=1 key=ffff..
+PASS mode=S length=1025 offset=2 key=ffff..
+PASS mode=E length=1025 offset=2 key=ffff..
+PASS mode=S length=1025 offset=3 key=ffff..
+PASS mode=E length=1025 offset=3 key=ffff..
+FAIL: 71/72 board boundary cases passed
+
+# ---- run 5, finished 2026-12-15T22:52:17Z ----
+source sha256 f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
+BoardPlatform (self, port: Optional[str] = None, baudrate: int = 115200, timeout: float = 5.0)
+PASS mode=S length=1023 offset=0 key=0000..
+PASS mode=E length=1023 offset=0 key=0000..
+PASS mode=S length=1023 offset=1 key=0000..
+PASS mode=E length=1023 offset=1 key=0000..
+PASS mode=S length=1023 offset=2 key=0000..
+PASS mode=E length=1023 offset=2 key=0000..
+PASS mode=S length=1023 offset=3 key=0000..
+PASS mode=E length=1023 offset=3 key=0000..
+PASS mode=S length=1024 offset=0 key=0000..
+PASS mode=E length=1024 offset=0 key=0000..
+PASS mode=S length=1024 offset=1 key=0000..
+PASS mode=E length=1024 offset=1 key=0000..
+PASS mode=S length=1024 offset=2 key=0000..
+PASS mode=E length=1024 offset=2 key=0000..
+PASS mode=S length=1024 offset=3 key=0000..
+PASS mode=E length=1024 offset=3 key=0000..
+PASS mode=S length=1025 offset=0 key=0000..
+FAIL Malformed firmware response mode=E length=1025 offset=0 key=0000..
+PASS mode=S length=1025 offset=1 key=0000..
+PASS mode=E length=1025 offset=1 key=0000..
+PASS mode=S length=1025 offset=2 key=0000..
+PASS mode=E length=1025 offset=2 key=0000..
+PASS mode=S length=1025 offset=3 key=0000..
+PASS mode=E length=1025 offset=3 key=0000..
+PASS mode=S length=1023 offset=0 key=0001..
+PASS mode=E length=1023 offset=0 key=0001..
+PASS mode=S length=1023 offset=1 key=0001..
+PASS mode=E length=1023 offset=1 key=0001..
+PASS mode=S length=1023 offset=2 key=0001..
+PASS mode=E length=1023 offset=2 key=0001..
+PASS mode=S length=1023 offset=3 key=0001..
+PASS mode=E length=1023 offset=3 key=0001..
+PASS mode=S length=1024 offset=0 key=0001..
+PASS mode=E length=1024 offset=0 key=0001..
+PASS mode=S length=1024 offset=1 key=0001..
+PASS mode=E length=1024 offset=1 key=0001..
+PASS mode=S length=1024 offset=2 key=0001..
+PASS mode=E length=1024 offset=2 key=0001..
+PASS mode=S length=1024 offset=3 key=0001..
+PASS mode=E length=1024 offset=3 key=0001..
+PASS mode=S length=1025 offset=0 key=0001..
+PASS mode=E length=1025 offset=0 key=0001..
+PASS mode=S length=1025 offset=1 key=0001..
+PASS mode=E length=1025 offset=1 key=0001..
+PASS mode=S length=1025 offset=2 key=0001..
+PASS mode=E length=1025 offset=2 key=0001..
+PASS mode=S length=1025 offset=3 key=0001..
+PASS mode=E length=1025 offset=3 key=0001..
+PASS mode=S length=1023 offset=0 key=ffff..
+PASS mode=E length=1023 offset=0 key=ffff..
+PASS mode=S length=1023 offset=1 key=ffff..
+PASS mode=E length=1023 offset=1 key=ffff..
+PASS mode=S length=1023 offset=2 key=ffff..
+PASS mode=E length=1023 offset=2 key=ffff..
+PASS mode=S length=1023 offset=3 key=ffff..
+PASS mode=E length=1023 offset=3 key=ffff..
+PASS mode=S length=1024 offset=0 key=ffff..
+PASS mode=E length=1024 offset=0 key=ffff..
+PASS mode=S length=1024 offset=1 key=ffff..
+PASS mode=E length=1024 offset=1 key=ffff..
+PASS mode=S length=1024 offset=2 key=ffff..
+PASS mode=E length=1024 offset=2 key=ffff..
+PASS mode=S length=1024 offset=3 key=ffff..
+PASS mode=E length=1024 offset=3 key=ffff..
+PASS mode=S length=1025 offset=0 key=ffff..
+PASS mode=E length=1025 offset=0 key=ffff..
+PASS mode=S length=1025 offset=1 key=ffff..
+PASS mode=E length=1025 offset=1 key=ffff..
+PASS mode=S length=1025 offset=2 key=ffff..
+PASS mode=E length=1025 offset=2 key=ffff..
+PASS mode=S length=1025 offset=3 key=ffff..
+PASS mode=E length=1025 offset=3 key=ffff..
+FAIL: 71/72 board boundary cases passed
+
+# ---- run 6, finished 2026-12-15T22:53:01Z ----
+source sha256 f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
+BoardPlatform (self, port: Optional[str] = None, baudrate: int = 115200, timeout: float = 5.0)
+PASS mode=S length=1023 offset=0 key=0000..
+PASS mode=E length=1023 offset=0 key=0000..
+PASS mode=S length=1023 offset=1 key=0000..
+PASS mode=E length=1023 offset=1 key=0000..
+PASS mode=S length=1023 offset=2 key=0000..
+PASS mode=E length=1023 offset=2 key=0000..
+PASS mode=S length=1023 offset=3 key=0000..
+PASS mode=E length=1023 offset=3 key=0000..
+PASS mode=S length=1024 offset=0 key=0000..
+PASS mode=E length=1024 offset=0 key=0000..
+PASS mode=S length=1024 offset=1 key=0000..
+PASS mode=E length=1024 offset=1 key=0000..
+PASS mode=S length=1024 offset=2 key=0000..
+PASS mode=E length=1024 offset=2 key=0000..
+PASS mode=S length=1024 offset=3 key=0000..
+PASS mode=E length=1024 offset=3 key=0000..
+PASS mode=S length=1025 offset=0 key=0000..
+PASS mode=E length=1025 offset=0 key=0000..
+PASS mode=S length=1025 offset=1 key=0000..
+PASS mode=E length=1025 offset=1 key=0000..
+PASS mode=S length=1025 offset=2 key=0000..
+PASS mode=E length=1025 offset=2 key=0000..
+PASS mode=S length=1025 offset=3 key=0000..
+PASS mode=E length=1025 offset=3 key=0000..
+PASS mode=S length=1023 offset=0 key=0001..
+PASS mode=E length=1023 offset=0 key=0001..
+PASS mode=S length=1023 offset=1 key=0001..
+PASS mode=E length=1023 offset=1 key=0001..
+PASS mode=S length=1023 offset=2 key=0001..
+PASS mode=E length=1023 offset=2 key=0001..
+PASS mode=S length=1023 offset=3 key=0001..
+PASS mode=E length=1023 offset=3 key=0001..
+PASS mode=S length=1024 offset=0 key=0001..
+PASS mode=E length=1024 offset=0 key=0001..
+PASS mode=S length=1024 offset=1 key=0001..
+PASS mode=E length=1024 offset=1 key=0001..
+PASS mode=S length=1024 offset=2 key=0001..
+PASS mode=E length=1024 offset=2 key=0001..
+PASS mode=S length=1024 offset=3 key=0001..
+PASS mode=E length=1024 offset=3 key=0001..
+PASS mode=S length=1025 offset=0 key=0001..
+PASS mode=E length=1025 offset=0 key=0001..
+PASS mode=S length=1025 offset=1 key=0001..
+PASS mode=E length=1025 offset=1 key=0001..
+PASS mode=S length=1025 offset=2 key=0001..
+PASS mode=E length=1025 offset=2 key=0001..
+PASS mode=S length=1025 offset=3 key=0001..
+PASS mode=E length=1025 offset=3 key=0001..
+PASS mode=S length=1023 offset=0 key=ffff..
+PASS mode=E length=1023 offset=0 key=ffff..
+PASS mode=S length=1023 offset=1 key=ffff..
+PASS mode=E length=1023 offset=1 key=ffff..
+PASS mode=S length=1023 offset=2 key=ffff..
+PASS mode=E length=1023 offset=2 key=ffff..
+PASS mode=S length=1023 offset=3 key=ffff..
+PASS mode=E length=1023 offset=3 key=ffff..
+PASS mode=S length=1024 offset=0 key=ffff..
+PASS mode=E length=1024 offset=0 key=ffff..
+PASS mode=S length=1024 offset=1 key=ffff..
+PASS mode=E length=1024 offset=1 key=ffff..
+PASS mode=S length=1024 offset=2 key=ffff..
+PASS mode=E length=1024 offset=2 key=ffff..
+PASS mode=S length=1024 offset=3 key=ffff..
+PASS mode=E length=1024 offset=3 key=ffff..
+PASS mode=S length=1025 offset=0 key=ffff..
+PASS mode=E length=1025 offset=0 key=ffff..
+PASS mode=S length=1025 offset=1 key=ffff..
+PASS mode=E length=1025 offset=1 key=ffff..
+PASS mode=S length=1025 offset=2 key=ffff..
+PASS mode=E length=1025 offset=2 key=ffff..
+PASS mode=S length=1025 offset=3 key=ffff..
+PASS mode=E length=1025 offset=3 key=ffff..
+PASS: 72/72 board boundary cases passed
+
+# ---- Control runs: is a failed case a wrong keystream or a damaged answer? ----
+# The same 72 cases, three rounds, alternating v1.2.0 (v120c, EXP34_P), v1.3.0
+# (v130, EXP46) and a later development version (v131b). For each failed case: whether the
+# answer is the expected text with characters missing, and whether the same
+# case passes when asked again.
+00:02:13 round 1 v120c 57a689ac
+  bad case 10 S 1024+1: Keystream mismatch at byte 169; lengths 1017/1024; got 2034/2048 hex chars, only-missing-bytes=True, passes on repeat 1
+  bad case 21 E 1025+2: Keystream mismatch at byte 377; lengths 980/1025; got 1960/2050 hex chars, only-missing-bytes=True, passes on repeat 1
+  bad case 22 S 1025+3: Malformed firmware response; got 1735/2050 hex chars, only-missing-bytes=True, passes on repeat 1
+v120c failed=3 only_missing=3 pass_on_repeat=3
+00:03:02 round 1 v130 f339d344
+  bad case 9 E 1024+0: Keystream mismatch at byte 921; lengths 957/1024; got 1914/2048 hex chars, only-missing-bytes=True, passes on repeat 1
+  bad case 16 S 1025+0: Malformed firmware response; got 2045/2050 hex chars, only-missing-bytes=True, passes on repeat 1
+  bad case 25 E 1023+0: Keystream mismatch at byte 329; lengths 955/1023; got 1910/2046 hex chars, only-missing-bytes=True, passes on repeat 1
+  bad case 47 E 1025+3: Malformed firmware response; got 2039/2050 hex chars, only-missing-bytes=True, passes on repeat 1
+v130 failed=4 only_missing=4 pass_on_repeat=4
+00:03:51 round 1 v131b 0dd977c7
+  bad case 61 E 1024+2: Keystream mismatch at byte 713; lengths 991/1024; got 1982/2048 hex chars, only-missing-bytes=True, passes on repeat 1
+v131b failed=1 only_missing=1 pass_on_repeat=1
+00:04:39 round 2 v120c 57a689ac
+v120c failed=0 only_missing=0 pass_on_repeat=0
+00:05:26 round 2 v130 f339d344
+v130 failed=0 only_missing=0 pass_on_repeat=0
+00:06:13 round 2 v131b 0dd977c7
+v131b failed=0 only_missing=0 pass_on_repeat=0
+00:06:59 round 3 v120c 57a689ac
+v120c failed=0 only_missing=0 pass_on_repeat=0
+00:07:46 round 3 v130 f339d344
+  bad case 14 S 1024+3: Keystream mismatch at byte 473; lengths 956/1024; got 1912/2048 hex chars, only-missing-bytes=True, passes on repeat 1
+v130 failed=1 only_missing=1 pass_on_repeat=1
+00:08:33 round 3 v131b 0dd977c7
+v131b failed=0 only_missing=0 pass_on_repeat=0

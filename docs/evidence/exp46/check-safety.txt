@@ -1,0 +1,104 @@
+# cmd, for each function in turn, as in the course Makefile:
+#   jasminc -arch=arm-m4 -slice=<function> -checksafety -safetyconfig <course configuration> chacha20.jazz
+# source SHA-256: f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
+# times: 2026-12-15, local time (UTC+1)
+# 21:48:52 start crypto_stream_chacha20_ietf
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: <course checkout>/assignment1-chacha20/src/checker_config_crypto_stream_chacha20_ietf.json
+"<work>/EXP46/chacha20.jazz", line 536 (61-64)
+warning: unused variable i12.312
+"<work>/EXP46/chacha20.jazz", line 536 (65-67)
+warning: unused variable i4.313
+"<work>/EXP46/chacha20.jazz", line 536 (68-70)
+warning: unused variable i8.314
+"<work>/EXP46/chacha20.jazz", line 536 (71-73)
+warning: unused variable k0.315
+"<work>/EXP46/chacha20.jazz", line 536 (78-81)
+warning: unused variable pa2.317
+"<work>/EXP46/chacha20.jazz", line 536 (82-85)
+warning: unused variable pa3.318
+"<work>/EXP46/chacha20.jazz", line 536 (94-97)
+warning: unused variable pb3.321
+"<work>/EXP46/chacha20.jazz", line 536 (98-101)
+warning: unused variable pc1.322
+"<work>/EXP46/chacha20.jazz", line 536 (110-113)
+warning: unused variable pd1.325
+"<work>/EXP46/chacha20.jazz", line 536 (114-117)
+warning: unused variable pd2.326
+"<work>/EXP46/chacha20.jazz", line 2796 (68-75)
+warning: unused variable msg_ptr.374
+Checker configuration parameters:
+{ "input_range": { "ct_len": { "min": "1", "max": "256" } } }
+
+Analyzing function crypto_stream_chacha20_ietf
+Warnings:
+  Input variable [ct_len] assumed to be initially in [1; 256]
+
+
+
+
+*** No Safety Violation
+
+Memory ranges:
+  mem_ct_ptr: [0; 256]
+  mem_nonce_ptr: [0; 0]
+  mem_sk_ptr: [0; 0]
+  mem_ct_len: [0; 0]
+
+* Rel:
+{mem_ct_ptr ≥ 0, inv_ct_ptr ≥ 0, inv_ct_len ≥ 1, inv_ct_len ≥ mem_ct_ptr, inv_ct_ptr ≤ 4294967295, inv_ct_len ≤ 256, mem_nonce_ptr = 0, mem_ct_len = 0, mem_sk_ptr = 0}
+mem_ct_len ∊ [0; 0]
+mem_ct_ptr ∊ [0; 256]
+mem_nonce_ptr ∊ [0; 0]
+mem_sk_ptr ∊ [0; 0]
+# 22:45:09 exit=0
+# 22:45:09 start test_chacha20_encrypt_bytes
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: <course checkout>/assignment1-chacha20/src/checker_config_test_chacha20_encrypt_bytes.json
+"<work>/EXP46/chacha20.jazz", line 536 (61-64)
+warning: unused variable i12.312
+"<work>/EXP46/chacha20.jazz", line 536 (65-67)
+warning: unused variable i4.313
+"<work>/EXP46/chacha20.jazz", line 536 (68-70)
+warning: unused variable i8.314
+"<work>/EXP46/chacha20.jazz", line 536 (71-73)
+warning: unused variable k0.315
+"<work>/EXP46/chacha20.jazz", line 536 (78-81)
+warning: unused variable pa2.317
+"<work>/EXP46/chacha20.jazz", line 536 (82-85)
+warning: unused variable pa3.318
+"<work>/EXP46/chacha20.jazz", line 536 (94-97)
+warning: unused variable pb3.321
+"<work>/EXP46/chacha20.jazz", line 536 (98-101)
+warning: unused variable pc1.322
+"<work>/EXP46/chacha20.jazz", line 536 (110-113)
+warning: unused variable pd1.325
+"<work>/EXP46/chacha20.jazz", line 536 (114-117)
+warning: unused variable pd2.326
+"<work>/EXP46/chacha20.jazz", line 2796 (68-75)
+warning: unused variable msg_ptr.374
+Checker configuration parameters:
+{ "input_range": { "msg_len": { "min": "1", "max": "256" } } }
+
+Analyzing function test_chacha20_encrypt_bytes
+Warnings:
+  Input variable [msg_len] assumed to be initially in [1; 256]
+
+
+
+
+*** No Safety Violation
+
+Memory ranges:
+  mem_state_ptr: [0; 0]
+  mem_msg_ptr: [0; 0]
+  mem_ct_ptr: [0; 256]
+  mem_msg_len: [0; 0]
+
+* Rel:
+{inv_msg_ptr ≥ 0, inv_ct_ptr ≥ 0, inv_msg_len ≥ 1, mem_ct_ptr ≥ 0, inv_msg_len ≥ mem_ct_ptr, inv_msg_ptr ≤ 4294967295, inv_ct_ptr ≤ 4294967295, inv_msg_len ≤ 256, mem_msg_ptr = 0, mem_msg_len = 0, mem_state_ptr = 0}
+mem_ct_ptr ∊ [0; 256]
+mem_msg_len ∊ [0; 0]
+mem_msg_ptr ∊ [0; 0]
+mem_state_ptr ∊ [0; 0]
+# 23:20:01 exit=0

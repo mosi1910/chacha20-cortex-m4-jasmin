@@ -113,7 +113,54 @@ The cause has not been established.
 ### Verification
 
 The [EXP34_P evidence](evidence/exp34p/) contains a complete software rerun
-of the released source and a SHA-256 manifest. Verify it from the repository
-root:
+of the v1.2.0 source and a SHA-256 manifest. To verify it, check out the
+`v1.2.0` tag and run:
 
     sha256sum -c docs/evidence/exp34p/source.sha256
+
+## After v1.2.0: the v1.3.0 stream loop
+
+The third series kept the interface, the state layout and the block core's
+register plan. It changed how the loop around the core is written and the order
+of loads and stores inside it. Values are cycles for one 1,024-byte call.
+
+| Milestone | Cycles / 1,024 bytes | Change |
+| --- | ---: | --- |
+| `EXP34_P` | 13,981.52 | Starting point (v1.2.0). |
+| `EXP44` | 13,366.52 | Loop on the remaining length, inlined setup functions, and loads and stores ordered by measured cost. |
+| `EXP45` | 13,298.52 | Setup before the loop leaves the ten words the loop needs first in registers. |
+| **`EXP46`** | **13,204.53** | Two blocks per loop pass, so loop control and reloads are paid half as often. **Released as v1.3.0.** |
+
+EXP46 is **776.99 cycles (5.56%)** below EXP34_P.
+
+### Keeping the safety checker usable
+
+EXP38_H_P0 compared the output pointer with an end address, and its safety
+analysis did not finish. The same kind of core with a loop on the remaining
+length (`while (len >= 128)`) is analyzed in about one and a half hours per
+range with little memory. This is why EXP46 passes the check that the slower
+experiment could not complete.
+
+### What it costs
+
+- A last single block after the pairs takes the older block function. Streams
+  with an odd number of full blocks pay for this: 192 bytes went from 2,833 to
+  3,260 cycles and 320 bytes from 4,569 to 4,882.
+- The assembled code grew from 9,650 to 13,044 bytes, because the loop body
+  holds two blocks.
+- An unaligned destination still uses the byte path.
+
+### Experiments not adopted
+
+- `EXP43` stored output after advancing the pointer, with negative offsets. The
+  safety checker rejected it; `EXP44` stores before advancing.
+- Four blocks per loop pass measured 13,203.54 cycles, one cycle better than
+  two, for much more code.
+- Inlining the stream loop into both entry points was slower (13,487 or more).
+
+### Verification
+
+The [EXP46 evidence](evidence/exp46/) holds the complete logs and a SHA-256
+manifest. Verify it from the repository root:
+
+    sha256sum -c docs/evidence/exp46/source.sha256

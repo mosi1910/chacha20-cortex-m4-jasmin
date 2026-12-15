@@ -41,8 +41,8 @@ execution attacks. It uses no speculative constant-time mechanism.
 - The round count is fixed. Unrolling and register caching do not introduce
   secret-dependent choices.
 - The aligned full-block path is selected using the public destination address
-  and remaining length. Counter-independent precomputation and the dedicated
-  1024-byte path are also selected using public length and alignment.
+  and remaining length. The two-block loop and its counter-independent
+  precomputation are also selected using public length and alignment.
 - The buffered path uses byte stores for unaligned destinations and final
   partial blocks. The copy count is derived from public length.
 - Secret words are values to be processed, never table indexes or branch
@@ -89,9 +89,8 @@ layer. A zero-length component call consumes no counters.
 
 ### Length arithmetic
 
-For exactly 1024 aligned bytes, the straight-line path emits sixteen 64-byte
-blocks and sets the remaining length to zero. In the general full-block loop,
-`msg_len >= 64` precedes subtracting 64. In the byte
+The two-block loop runs while `len >= 128` and subtracts 128 per pass. For a
+single full block, `msg_len >= 64` precedes subtracting 64. In the byte
 path, `take` is at most 64 and at most the remaining public length before it
 is subtracted. These conditions explain why those length subtractions do not
 underflow. Pointer arithmetic and counter exhaustion need their separate
@@ -118,7 +117,7 @@ evidence of an exploitable bug.
 The wider configurations live under `verification/configs/`. They retain the
 original configuration schema and expand only the public length intervals.
 Original course configurations remain unchanged. Both entry points have now passed the separate 0–1025 checks.
-Current evidence is preserved in [EXP34_P logs](evidence/exp34p/) and, for v1.1.0, [EXP23 logs](evidence/exp23/); the earlier
+Current evidence is preserved in [EXP46 logs](evidence/exp46/), for v1.2.0 in [EXP34_P logs](evidence/exp34p/) and, for v1.1.0, in [EXP23 logs](evidence/exp23/); the earlier
 `docs/evidence/extended-safety/` directory belongs to v1.0.0.
 
 ## Other limits
@@ -128,6 +127,5 @@ does not establish resistance to memory disclosure, malicious firmware, or
 physical access. Key lifetime, nonce generation, authentication, and system
 integration remain responsibilities of the surrounding application.
 
-The recorded 1024-byte timing is a mean of ten batch averages for aligned output on the stated
-board/configuration. It is not a worst-case bound or an unaligned-output timing
-claim. Benchmark firmware and extended correctness firmware are separate.
+The recorded 1024-byte timing is a batch average for aligned output on the stated
+board/configuration. It is not a worst-case bound. Benchmark firmware and extended correctness firmware are separate.

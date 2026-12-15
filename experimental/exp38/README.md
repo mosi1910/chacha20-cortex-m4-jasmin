@@ -1,11 +1,11 @@
 # Experimental: EXP38_H_P0
 
 **This is not the verified source.** The released and fully checked
-implementation is [src/chacha20.jazz](../../src/chacha20.jazz) (EXP34_P,
-v1.2.0). This directory keeps the fastest measured variant so that it can be
-inspected and verified later.
+implementation is [src/chacha20.jazz](../../src/chacha20.jazz). Since v1.3.0
+(EXP46, 13,204.53 cycles) it is also faster than this experiment, which is kept
+for reference. The comparison below is with v1.2.0, the release it was based on.
 
-| | EXP34_P (v1.2.0, `src/`) | EXP38_H_P0 (this directory) |
+| | EXP34_P (v1.2.0) | EXP38_H_P0 (this directory) |
 | --- | ---: | ---: |
 | 1,024 B, aligned (cycles) | 13,981.52 | **13,660.53** |
 | Cycles/byte | 13.65 | 13.34 |

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="390" viewBox="0 0 760 390" role="img" aria-label="Course target 25,000 cycles. Cycles for 1,024 bytes of ChaCha20 keystream on STM32F407 by version: First correct version 61,818.55; v1.0.0 24,860.60; v1.1.0 (EXP23) 19,900.61; v1.2.0 (EXP34_P) 13,981.52; v1.3.0 (EXP46) 13,204.53">
+<rect width="760" height="390" fill="#ffffff"/>
+<g font-family="Arial,sans-serif" fill="#172334">
+<text x="380" y="32" text-anchor="middle" font-size="18" font-weight="bold">ChaCha20 IETF on STM32F407: 1,024-byte keystream</text>
+<text x="380" y="54" text-anchor="middle" font-size="13" fill="#5b6678">Cycles per call, 4-byte-aligned output (lower is better)</text>
+<g font-size="14" text-anchor="end">
+<text x="190" y="98">First correct version</text>
+<text x="190" y="158">v1.0.0</text>
+<text x="190" y="218">v1.1.0 (EXP23)</text>
+<text x="190" y="278">v1.2.0 (EXP34_P)</text>
+<text x="190" y="338" font-weight="bold">v1.3.0 (EXP46)</text>
+</g>
+<line x1="391.0" y1="66" x2="391.0" y2="360" stroke="#d14b4b" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="397.0" y="72" font-size="11" fill="#d14b4b">course target: 25,000</text>
+<line x1="205" y1="70" x2="205" y2="360" stroke="#c9d1dc"/>
+<rect x="205" y="78" width="460.0" height="30" rx="3" fill="#c3cad6"/>
+<rect x="205" y="138" width="185.0" height="30" rx="3" fill="#9aa6b8"/>
+<rect x="205" y="198" width="148.1" height="30" rx="3" fill="#6f8bb3"/>
+<rect x="205" y="258" width="104.0" height="30" rx="3" fill="#58b596"/>
+<rect x="205" y="318" width="98.3" height="30" rx="3" fill="#0f9d74"/>
+<rect x="357.1" y="200" width="300" height="26" fill="#ffffff"/>
+<rect x="313.0" y="260" width="300" height="26" fill="#ffffff"/>
+<rect x="307.3" y="320" width="300" height="26" fill="#ffffff"/>
+<g font-size="14">
+<text x="673.0" y="98">61,818.55</text>
+<text x="398.0" y="158">24,860.60  (−59.78%)</text>
+<text x="361.1" y="218">19,900.61  (−67.81%)</text>
+<text x="317.0" y="278">13,981.52  (−77.38%)</text>
+<text x="311.3" y="338" font-weight="bold">13,204.53  (−78.64%, 4.68× faster)</text>
+</g>
+<text x="380" y="380" text-anchor="middle" font-size="11" fill="#5b6678">Measured on STM32F407G-DISC1 at 24 MHz, zero flash wait states; reductions are relative to the first correct version</text>
+</g>
+</svg>

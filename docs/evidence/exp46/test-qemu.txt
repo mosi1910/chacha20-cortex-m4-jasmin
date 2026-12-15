@@ -1,0 +1,163 @@
+# cmd: make test-qemu
+# start: 2026-12-15T22:41:05Z
+Prepared validation harness at <checkout>/.course/ecsw-assignments-public
+Implementation SHA-256: f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
+Only the generated dependency checkout was updated.
+make[1]: Entering directory '<checkout>/.course/ecsw-assignments-public/assignment1-chacha20'
+Running QEMU tests...
+make[2]: Entering directory '<checkout>/.course/ecsw-assignments-public/assignment1-chacha20'
+Cleaning...
+  CC      src/main.c
+  JASMINC src/chacha20.jazz
+warning: support of the ARMv7 architecture is experimental
+"src/chacha20.jazz", line 536 (61-64)
+warning: unused variable i12.312
+"src/chacha20.jazz", line 536 (65-67)
+warning: unused variable i4.313
+"src/chacha20.jazz", line 536 (68-70)
+warning: unused variable i8.314
+"src/chacha20.jazz", line 536 (71-73)
+warning: unused variable k0.315
+"src/chacha20.jazz", line 536 (78-81)
+warning: unused variable pa2.317
+"src/chacha20.jazz", line 536 (82-85)
+warning: unused variable pa3.318
+"src/chacha20.jazz", line 536 (94-97)
+warning: unused variable pb3.321
+"src/chacha20.jazz", line 536 (98-101)
+warning: unused variable pc1.322
+"src/chacha20.jazz", line 536 (110-113)
+warning: unused variable pd1.325
+"src/chacha20.jazz", line 536 (114-117)
+warning: unused variable pd2.326
+"src/chacha20.jazz", line 2796 (68-75)
+warning: unused variable msg_ptr.374
+  AS      src/chacha20.s
+  CC      ../common/hal/hal-qemu.c
+../common/hal/hal-qemu.c:14:6: warning: no previous prototype for 'SystemInit' [-Wmissing-prototypes]
+   14 | void SystemInit(void) {
+      |      ^~~~~~~~~~
+../common/hal/hal-qemu.c:35:6: warning: no previous prototype for 'SysTick_Handler' [-Wmissing-prototypes]
+   35 | void SysTick_Handler(void) { ++overflowcnt; }
+      |      ^~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:127:6: warning: no previous prototype for 'NMI_Handler' [-Wmissing-prototypes]
+  127 | void NMI_Handler(void) {
+      |      ^~~~~~~~~~~
+../common/hal/hal-qemu.c:132:6: warning: no previous prototype for 'HardFault_Handler' [-Wmissing-prototypes]
+  132 | void HardFault_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:137:6: warning: no previous prototype for 'MemManage_Handler' [-Wmissing-prototypes]
+  137 | void MemManage_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:142:6: warning: no previous prototype for 'BusFault_Handler' [-Wmissing-prototypes]
+  142 | void BusFault_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:147:6: warning: no previous prototype for 'UsageFault_Handler' [-Wmissing-prototypes]
+  147 | void UsageFault_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:152:6: warning: no previous prototype for 'SVC_Handler' [-Wmissing-prototypes]
+  152 | void SVC_Handler(void) {
+      |      ^~~~~~~~~~~
+../common/hal/hal-qemu.c:157:6: warning: no previous prototype for 'DebugMon_Handler' [-Wmissing-prototypes]
+  157 | void DebugMon_Handler(void) {
+      |      ^~~~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:162:6: warning: no previous prototype for 'PendSV_Handler' [-Wmissing-prototypes]
+  162 | void PendSV_Handler(void) {
+      |      ^~~~~~~~~~~~~~
+../common/hal/hal-qemu.c:167:6: warning: no previous prototype for 'Default_Handler' [-Wmissing-prototypes]
+  167 | void Default_Handler(void) { semihosting_syscall(REPORT_EXCEPTION, ApplicationExit); }
+      |      ^~~~~~~~~~~~~~~
+  AS      ../common/mps2/startup_MPS2.S
+  CPP     ../common/mps2.ld
+  LD      build/chacha20.elf
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): in function `_close_r':
+closer.c:(.text._close_r+0xc): warning: _close is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): in function `_lseek_r':
+lseekr.c:(.text._lseek_r+0x10): warning: _lseek is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): in function `_read_r':
+readr.c:(.text._read_r+0x10): warning: _read is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): in function `_write_r':
+writer.c:(.text._write_r+0x10): warning: _write is not implemented and will always fail
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: /nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): note: the message above does not take linker garbage collection into account
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: warning: write.o: missing .note.GNU-stack section implies executable stack
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: NOTE: This behaviour is deprecated and will be removed in a future version of the linker
+/nix/store/mffsd67x1xbc2zy0qhra0w7bcm8kd14x-gcc-arm-embedded-13.3.rel1/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: warning: build/chacha20.elf has a LOAD segment with RWX permissions
+  OBJCOPY build/chacha20.bin
+  OBJCOPY build/chacha20.hex
+   text	   data	    bss	    dec	    hex	filename
+  22992	    136	   4656	  27784	   6c88	build/chacha20.elf
+make[2]: Leaving directory '<checkout>/.course/ecsw-assignments-public/assignment1-chacha20'
+Connected to QEMU
+============================================================
+ChaCha20 QEMU Tests
+============================================================
+
+--- Quarterround Tests (RFC 8439) ---
+
+Testing 1 quarterround operations...
+100%|██████████| 1/1 [00:00<00:00, 47.21it/s]
+
+--- Quarterround Tests (Random) ---
+
+Testing 100 quarterround operations...
+100%|██████████| 100/100 [00:07<00:00, 13.34it/s]
+
+--- Round Function Tests ---
+
+Testing 10 column round operations...
+100%|██████████| 10/10 [00:01<00:00,  9.16it/s]
+
+Testing 10 diagonal round operations...
+100%|██████████| 10/10 [00:01<00:00,  9.31it/s]
+
+--- ChaCha20 Block Tests (RFC 8439) ---
+
+Testing 1 ChaCha20 blocks...
+100%|██████████| 1/1 [00:00<00:00, 16.83it/s]
+
+--- ChaCha20 Block Tests (Random) ---
+
+Testing 100 ChaCha20 blocks...
+100%|██████████| 100/100 [00:10<00:00,  9.11it/s]
+
+--- Component Function Tests ---
+
+--- Testing chacha20_keysetup ---
+  PASS: keysetup test
+
+--- Testing chacha20_ietf_ivsetup ---
+  PASS: ivsetup test
+
+Testing chacha20_encrypt_bytes (64 bytes)...
+  PASS: encrypt_bytes test (64 bytes)
+
+Testing chacha20_encrypt_bytes (128 bytes)...
+  PASS: encrypt_bytes test (128 bytes)
+
+Testing chacha20_encrypt_bytes (192 bytes)...
+  PASS: encrypt_bytes test (192 bytes)
+
+Testing chacha20_encrypt_bytes (256 bytes)...
+  PASS: encrypt_bytes test (256 bytes)
+
+--- Keystream Generation Tests ---
+
+Testing 100 ChaCha20 IETF keystream generations (64 bytes each)...
+100%|██████████| 100/100 [00:09<00:00, 10.37it/s]
+
+Testing 100 ChaCha20 IETF keystream generations (140 bytes each)...
+100%|██████████| 100/100 [00:09<00:00, 10.66it/s]
+
+============================================================
+PASS: All tests passed!
+  - Quarterround tests (RFC 8439 + random)
+  - Round function tests (column + diagonal)
+  - ChaCha20 block tests (RFC 8439 + random)
+  - Component tests (keysetup, ivsetup, encrypt_bytes)
+  - Keystream generation tests
+============================================================
+make[1]: Leaving directory '<checkout>/.course/ecsw-assignments-public/assignment1-chacha20'
+# end: 2026-12-15T22:42:02Z exit=0
