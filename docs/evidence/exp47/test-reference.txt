@@ -1,0 +1,21 @@
+# cmd: make test-reference
+# start: 2026-12-15T23:16:13Z
+Prepared validation harness at <checkout>/.course/ecsw-assignments-public
+Implementation SHA-256: e4e3fd04aaf3fdaf2aceb277ff4ef0e9aeb82873a1ba746912e0c644050ec522
+Only the generated dependency checkout was updated.
+make[1]: Entering directory '<checkout>/.course/ecsw-assignments-public/assignment1-chacha20'
+Running reference implementation tests...
+============================= test session starts ==============================
+platform linux -- Python 3.13.7, pytest-8.4.1, pluggy-1.6.0 -- /nix/store/62fdlzq1x1ak2lsxp4ij7ip5k9nia3hc-python3-3.13.7/bin/python3
+cachedir: .pytest_cache
+rootdir: <checkout>/.course/ecsw-assignments-public
+collecting ... collected 4 items
+
+assignment1-chacha20/tests/test_selftest.py::test_quarterround PASSED    [ 25%]
+assignment1-chacha20/tests/test_selftest.py::test_chacha20_block PASSED  [ 50%]
+assignment1-chacha20/tests/test_selftest.py::test_chacha20_encryption PASSED [ 75%]
+assignment1-chacha20/tests/test_selftest.py::test_pycryptodome_compatibility PASSED [100%]
+
+============================== 4 passed in 0.09s ===============================
+make[1]: Leaving directory '<checkout>/.course/ecsw-assignments-public/assignment1-chacha20'
+# end: 2026-12-15T23:16:15Z exit=0

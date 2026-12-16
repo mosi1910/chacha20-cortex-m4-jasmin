@@ -1,5 +1,4 @@
-// ChaCha20 Implementation Template
-// Complete the TODOs below to implement ChaCha20
+// ChaCha20 IETF keystream for ARM Cortex-M4
 
 // Performs: a += b; d ^= a; d <<<= 16
 //           c += d; b ^= c; b <<<= 12
@@ -239,232 +238,642 @@ inline fn chacha20_rounds(reg ptr u32[16] pstate) -> reg ptr u32[16] {
     return pstate;
 }
 
-// void chacha20_block(const uint32_t input[16], uint32_t output[16])
+// Writes one 64-byte block to a buffer; used for the final partial block.
 fn chacha20_block(reg ptr u8[64] output_ptr, reg ptr u32[16] input_ptr) -> reg ptr u8[64]{
-    stack u32[16] work;
-    reg ptr u32[16] pwork;
-    reg u32 t u;
+    stack u32[8] work;
+    stack ptr u8[64] saved_output;
+    reg ptr u32[8] pwork;
+    reg u32 a0 a1 a2 a3 b0 b1 b2 b3 c d t u;
 
     pwork = work;
+    saved_output = output_ptr;
 
-    // Fixed indices make initialization of all working words explicit.
-    t = input_ptr[0];
-    pwork[0] = t;
-    t = input_ptr[1];
-    pwork[1] = t;
-    t = input_ptr[2];
-    pwork[2] = t;
-    t = input_ptr[3];
-    pwork[3] = t;
-    t = input_ptr[4];
-    pwork[4] = t;
-    t = input_ptr[5];
-    pwork[5] = t;
-    t = input_ptr[6];
-    pwork[6] = t;
-    t = input_ptr[7];
-    pwork[7] = t;
+    // State words 0-7 stay in registers from input through feed-forward.
+    a0 = input_ptr[0];
+    a1 = input_ptr[1];
+    a2 = input_ptr[2];
+    a3 = input_ptr[3];
+    b0 = input_ptr[4];
+    b1 = input_ptr[5];
+    b2 = input_ptr[6];
+    b3 = input_ptr[7];
+
+    // Working indices 0-7 represent state words 8-15.
     t = input_ptr[8];
-    pwork[8] = t;
+    pwork[0] = t;
     t = input_ptr[9];
-    pwork[9] = t;
+    pwork[1] = t;
     t = input_ptr[10];
-    pwork[10] = t;
+    pwork[2] = t;
     t = input_ptr[11];
-    pwork[11] = t;
+    pwork[3] = t;
     t = input_ptr[12];
-    pwork[12] = t;
+    pwork[4] = t;
     t = input_ptr[13];
-    pwork[13] = t;
+    pwork[5] = t;
     t = input_ptr[14];
-    pwork[14] = t;
+    pwork[6] = t;
     t = input_ptr[15];
-    pwork[15] = t;
+    pwork[7] = t;
 
-    pwork = chacha20_rounds(pwork);
+    // Double round 1 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_first(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
 
-    // Fixed byte indices make initialization and bounds explicit.
-    t = pwork[0];
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_first(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_first(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_first(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 2 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_in(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_in(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_in(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_in(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 3 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_in(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_in(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_in(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_in(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 4 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_in(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_in(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_in(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_in(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 5 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_in(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_in(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_in(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_in(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 6 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_in(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_in(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_in(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_in(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 7 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_in(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_in(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_in(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_in(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 8 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_in(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_in(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_in(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_in(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 9 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_in(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_in(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_in(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_in(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+
+    // Double round 10 of 10.
+    // Column round.
+    c = pwork[0];
+    d = pwork[4];
+    a0, b0, c, d = quarterround_in(a0, b0, c, d);
+    pwork[0] = c;
+    pwork[4] = d;
+
+    c = pwork[1];
+    d = pwork[5];
+    a1, b1, c, d = quarterround_in(a1, b1, c, d);
+    pwork[1] = c;
+    pwork[5] = d;
+
+    c = pwork[2];
+    d = pwork[6];
+    a2, b2, c, d = quarterround_in(a2, b2, c, d);
+    pwork[2] = c;
+    pwork[6] = d;
+
+    c = pwork[3];
+    d = pwork[7];
+    a3, b3, c, d = quarterround_in(a3, b3, c, d);
+    pwork[3] = c;
+    pwork[7] = d;
+
+    // Diagonal round: select the corresponding cached b word.
+    c = pwork[2];
+    d = pwork[7];
+    a0, b1, c, d = quarterround_in(a0, b1, c, d);
+    pwork[2] = c;
+    pwork[7] = d;
+
+    c = pwork[3];
+    d = pwork[4];
+    a1, b2, c, d = quarterround_in(a1, b2, c, d);
+    pwork[3] = c;
+    pwork[4] = d;
+
+    c = pwork[0];
+    d = pwork[5];
+    a2, b3, c, d = quarterround_in(a2, b3, c, d);
+    pwork[0] = c;
+    pwork[5] = d;
+
+    c = pwork[1];
+    d = pwork[6];
+    a3, b0, c, d = quarterround_in(a3, b0, c, d);
+    pwork[1] = c;
+    pwork[6] = d;
+    b0 = b0 >>r 25;
+    b1 = b1 >>r 25;
+    b2 = b2 >>r 25;
+    b3 = b3 >>r 25;
+
+    output_ptr = saved_output;
+
+    // Feed-forward and output for the eight register-resident words.
     u = input_ptr[0];
-    t += u;
-    output_ptr[0] = (8u)t;
-    t >>= 8;
-    output_ptr[1] = (8u)t;
-    t >>= 8;
-    output_ptr[2] = (8u)t;
-    t >>= 8;
-    output_ptr[3] = (8u)t;
+    a0 += u;
+    output_ptr.[#unaligned :u32 0] = a0;
 
-    t = pwork[1];
     u = input_ptr[1];
-    t += u;
-    output_ptr[4] = (8u)t;
-    t >>= 8;
-    output_ptr[5] = (8u)t;
-    t >>= 8;
-    output_ptr[6] = (8u)t;
-    t >>= 8;
-    output_ptr[7] = (8u)t;
+    a1 += u;
+    output_ptr.[#unaligned :u32 4] = a1;
 
-    t = pwork[2];
     u = input_ptr[2];
-    t += u;
-    output_ptr[8] = (8u)t;
-    t >>= 8;
-    output_ptr[9] = (8u)t;
-    t >>= 8;
-    output_ptr[10] = (8u)t;
-    t >>= 8;
-    output_ptr[11] = (8u)t;
+    a2 += u;
+    output_ptr.[#unaligned :u32 8] = a2;
 
-    t = pwork[3];
     u = input_ptr[3];
-    t += u;
-    output_ptr[12] = (8u)t;
-    t >>= 8;
-    output_ptr[13] = (8u)t;
-    t >>= 8;
-    output_ptr[14] = (8u)t;
-    t >>= 8;
-    output_ptr[15] = (8u)t;
+    a3 += u;
+    output_ptr.[#unaligned :u32 12] = a3;
 
-    t = pwork[4];
     u = input_ptr[4];
-    t += u;
-    output_ptr[16] = (8u)t;
-    t >>= 8;
-    output_ptr[17] = (8u)t;
-    t >>= 8;
-    output_ptr[18] = (8u)t;
-    t >>= 8;
-    output_ptr[19] = (8u)t;
+    b0 += u;
+    output_ptr.[#unaligned :u32 16] = b0;
 
-    t = pwork[5];
     u = input_ptr[5];
-    t += u;
-    output_ptr[20] = (8u)t;
-    t >>= 8;
-    output_ptr[21] = (8u)t;
-    t >>= 8;
-    output_ptr[22] = (8u)t;
-    t >>= 8;
-    output_ptr[23] = (8u)t;
+    b1 += u;
+    output_ptr.[#unaligned :u32 20] = b1;
 
-    t = pwork[6];
     u = input_ptr[6];
-    t += u;
-    output_ptr[24] = (8u)t;
-    t >>= 8;
-    output_ptr[25] = (8u)t;
-    t >>= 8;
-    output_ptr[26] = (8u)t;
-    t >>= 8;
-    output_ptr[27] = (8u)t;
+    b2 += u;
+    output_ptr.[#unaligned :u32 24] = b2;
 
-    t = pwork[7];
     u = input_ptr[7];
-    t += u;
-    output_ptr[28] = (8u)t;
-    t >>= 8;
-    output_ptr[29] = (8u)t;
-    t >>= 8;
-    output_ptr[30] = (8u)t;
-    t >>= 8;
-    output_ptr[31] = (8u)t;
+    b3 += u;
+    output_ptr.[#unaligned :u32 28] = b3;
 
-    t = pwork[8];
+    // Feed-forward and output for state words 8-15.
+    t = pwork[0];
     u = input_ptr[8];
     t += u;
-    output_ptr[32] = (8u)t;
-    t >>= 8;
-    output_ptr[33] = (8u)t;
-    t >>= 8;
-    output_ptr[34] = (8u)t;
-    t >>= 8;
-    output_ptr[35] = (8u)t;
+    output_ptr.[#unaligned :u32 32] = t;
 
-    t = pwork[9];
+    t = pwork[1];
     u = input_ptr[9];
     t += u;
-    output_ptr[36] = (8u)t;
-    t >>= 8;
-    output_ptr[37] = (8u)t;
-    t >>= 8;
-    output_ptr[38] = (8u)t;
-    t >>= 8;
-    output_ptr[39] = (8u)t;
+    output_ptr.[#unaligned :u32 36] = t;
 
-    t = pwork[10];
+    t = pwork[2];
     u = input_ptr[10];
     t += u;
-    output_ptr[40] = (8u)t;
-    t >>= 8;
-    output_ptr[41] = (8u)t;
-    t >>= 8;
-    output_ptr[42] = (8u)t;
-    t >>= 8;
-    output_ptr[43] = (8u)t;
+    output_ptr.[#unaligned :u32 40] = t;
 
-    t = pwork[11];
+    t = pwork[3];
     u = input_ptr[11];
     t += u;
-    output_ptr[44] = (8u)t;
-    t >>= 8;
-    output_ptr[45] = (8u)t;
-    t >>= 8;
-    output_ptr[46] = (8u)t;
-    t >>= 8;
-    output_ptr[47] = (8u)t;
+    output_ptr.[#unaligned :u32 44] = t;
 
-    t = pwork[12];
+    t = pwork[4];
+    t = t >>r 24;
     u = input_ptr[12];
     t += u;
-    output_ptr[48] = (8u)t;
-    t >>= 8;
-    output_ptr[49] = (8u)t;
-    t >>= 8;
-    output_ptr[50] = (8u)t;
-    t >>= 8;
-    output_ptr[51] = (8u)t;
+    output_ptr.[#unaligned :u32 48] = t;
 
-    t = pwork[13];
+    t = pwork[5];
+    t = t >>r 24;
     u = input_ptr[13];
     t += u;
-    output_ptr[52] = (8u)t;
-    t >>= 8;
-    output_ptr[53] = (8u)t;
-    t >>= 8;
-    output_ptr[54] = (8u)t;
-    t >>= 8;
-    output_ptr[55] = (8u)t;
+    output_ptr.[#unaligned :u32 52] = t;
 
-    t = pwork[14];
+    t = pwork[6];
+    t = t >>r 24;
     u = input_ptr[14];
     t += u;
-    output_ptr[56] = (8u)t;
-    t >>= 8;
-    output_ptr[57] = (8u)t;
-    t >>= 8;
-    output_ptr[58] = (8u)t;
-    t >>= 8;
-    output_ptr[59] = (8u)t;
+    output_ptr.[#unaligned :u32 56] = t;
 
-    t = pwork[15];
+    t = pwork[7];
+    t = t >>r 24;
     u = input_ptr[15];
     t += u;
-    output_ptr[60] = (8u)t;
-    t >>= 8;
-    output_ptr[61] = (8u)t;
-    t >>= 8;
-    output_ptr[62] = (8u)t;
-    t >>= 8;
-    output_ptr[63] = (8u)t;
+    output_ptr.[#unaligned :u32 60] = t;
 
     return output_ptr;
 }
 
-// Store one complete block directly to a four-byte-aligned destination.
-// Return the destination address advanced by 64 bytes.
+
 inline fn chacha20_keysetup(reg ptr u32[16] state_ptr, reg ptr u8[32] sk_ptr) -> reg ptr u32[16]{
     reg u32 t k0 k1 k2 k3 k4 k5 k6 k7;
 
@@ -524,10 +933,11 @@ inline fn chacha20_ietf_ivsetup(reg ptr u32[16] state_ptr, reg ptr u8[12] nonce_
 
 #[returnaddress="stack"]
 fn chacha20_blocks_cached(reg u32 output_ptr, reg ptr u32[16] input_ptr, reg u32 len) -> reg u32, reg ptr u32[16], reg u32 {
-    // Generates every full block of an aligned stream (len >= 64 on entry).
+    // Generates every full block of a stream (len >= 128 on entry), two blocks
+    // per loop pass. Word stores accept any output address.
     // Rows a, b and d stay in registers; row c uses two registers (c, e).
     // Loads are grouped because isolated loads cost more on the board.
-    // Generated by gen_block8.py, which checks this exact schedule.
+    // The order of loads, stores and arithmetic was chosen by board measurements.
     stack u32[16] state_copy;
     stack u32[13] cache;
     stack u32[4] work;
@@ -611,7 +1021,6 @@ fn chacha20_blocks_cached(reg u32 output_ptr, reg ptr u32[16] input_ptr, reg u32
     cache[7] = e;
     cache[6] = b3;
     state_copy[8] = c;
-    work[0] = a0;
 
     while (len >= 128) {
         d0 = d0 ^ a0;
@@ -1308,69 +1717,69 @@ fn chacha20_blocks_cached(reg u32 output_ptr, reg ptr u32[16] input_ptr, reg u32
         e = e + (d0 >>r 24);
         work[3] = e;
         b2 = e ^ (b2 >>r 20);
-        t0 = state_copy[0];
         output_ptr = saved_output;
+        t0 = state_copy[0];
         a0 = t0 + a0;
         t1 = state_copy[1];
-        [:u32 output_ptr + 0] = a0;
+        [#unaligned :u32 output_ptr + 0] = a0;
         a1 = t1 + a1;
         t2 = state_copy[2];
         t3 = state_copy[3];
-        [:u32 output_ptr + 4] = a1;
+        [#unaligned :u32 output_ptr + 4] = a1;
         a2 = t2 + a2;
         a3 = t3 + a3;
         t6 = state_copy[6];
-        t5 = state_copy[5];
         t4 = state_copy[4];
-        [:u32 output_ptr + 12] = a3;
-        b2 = t6 + (b2 >>r 25);
-        [:u32 output_ptr + 8] = a2;
-        b0 = t4 + (b0 >>r 25);
+        t5 = state_copy[5];
+        [#unaligned :u32 output_ptr + 12] = a3;
         b1 = t5 + (b1 >>r 25);
+        [#unaligned :u32 output_ptr + 8] = a2;
+        b0 = t4 + (b0 >>r 25);
+        b2 = t6 + (b2 >>r 25);
         x9 = work[1];
-        t8 = state_copy[8];
-        t9 = state_copy[9];
         x8 = work[0];
+        t9 = state_copy[9];
         t7 = state_copy[7];
-        [:u32 output_ptr + 16] = b0;
-        x9 = t9 + x9;
-        [:u32 output_ptr + 20] = b1;
+        t8 = state_copy[8];
+        [#unaligned :u32 output_ptr + 24] = b2;
         x8 = t8 + x8;
-        [:u32 output_ptr + 24] = b2;
+        [#unaligned :u32 output_ptr + 16] = b0;
+        x9 = t9 + x9;
+        [#unaligned :u32 output_ptr + 20] = b1;
         b3 = t7 + (b3 >>r 25);
+        x11 = work[3];
+        t10 = state_copy[10];
         t13 = state_copy[13];
         t11 = state_copy[11];
-        x10 = work[2];
-        t10 = state_copy[10];
-        x11 = work[3];
         t12 = state_copy[12];
-        [:u32 output_ptr + 32] = x8;
+        x10 = work[2];
+        [#unaligned :u32 output_ptr + 36] = x9;
         d1 = t13 + (d1 >>r 24);
-        [:u32 output_ptr + 28] = b3;
-        x11 = t11 + x11;
-        [:u32 output_ptr + 36] = x9;
+        [#unaligned :u32 output_ptr + 32] = x8;
         d0 = t12 + (d0 >>r 24);
+        [#unaligned :u32 output_ptr + 28] = b3;
+        x11 = t11 + x11;
         x10 = t10 + x10;
         t14 = state_copy[14];
         t15 = state_copy[15];
-        [:u32 output_ptr + 40] = x10;
+        [#unaligned :u32 output_ptr + 40] = x10;
         y2 = t14 + (d2 >>r 24);
-        [:u32 output_ptr + 52] = d1;
+        [#unaligned :u32 output_ptr + 48] = d0;
         y3 = t15 + (d3 >>r 24);
-        [:u32 output_ptr + 48] = d0;
+        [#unaligned :u32 output_ptr + 52] = d1;
         d0 = t12 + 1;
-        [:u32 output_ptr + 44] = x11;
-        a2 = cache[2];
-        d2 = cache[11];
-        a0 = cache[0];
-        b0 = state_copy[4];
-        a3 = cache[3];
+        [#unaligned :u32 output_ptr + 44] = x11;
         e = cache[7];
-        c = state_copy[8];
-        d1 = cache[10];
+        d2 = cache[11];
         b3 = cache[6];
-        [:u32 output_ptr + 56] = y2;
-        [:u32 output_ptr + 60] = y3;
+        a2 = cache[2];
+        d1 = cache[10];
+        a3 = cache[3];
+        a0 = cache[0];
+        c = state_copy[8];
+        b0 = state_copy[4];
+        [#unaligned :u32 output_ptr + 56] = y2;
+        [#unaligned :u32 output_ptr + 60] = y3;
         state_copy[12] = d0;
         d0 = d0 ^ a0;
         c = c + (d0 >>r 16);
@@ -2070,70 +2479,828 @@ fn chacha20_blocks_cached(reg u32 output_ptr, reg ptr u32[16] input_ptr, reg u32
         t0 = state_copy[0];
         a0 = t0 + a0;
         t1 = state_copy[1];
-        [:u32 output_ptr + 64] = a0;
+        [#unaligned :u32 output_ptr + 64] = a0;
         a1 = t1 + a1;
         t3 = state_copy[3];
         t2 = state_copy[2];
-        [:u32 output_ptr + 68] = a1;
+        [#unaligned :u32 output_ptr + 68] = a1;
         a2 = t2 + a2;
         a3 = t3 + a3;
         t5 = state_copy[5];
-        t6 = state_copy[6];
         t4 = state_copy[4];
-        [:u32 output_ptr + 76] = a3;
-        b0 = t4 + (b0 >>r 25);
-        [:u32 output_ptr + 72] = a2;
+        t6 = state_copy[6];
+        [#unaligned :u32 output_ptr + 76] = a3;
         b1 = t5 + (b1 >>r 25);
+        [#unaligned :u32 output_ptr + 72] = a2;
         b2 = t6 + (b2 >>r 25);
+        b0 = t4 + (b0 >>r 25);
+        x8 = work[0];
+        t8 = state_copy[8];
+        t9 = state_copy[9];
         t7 = state_copy[7];
         x9 = work[1];
-        t8 = state_copy[8];
-        x8 = work[0];
-        t9 = state_copy[9];
-        [:u32 output_ptr + 84] = b1;
-        x9 = t9 + x9;
-        [:u32 output_ptr + 80] = b0;
+        [#unaligned :u32 output_ptr + 84] = b1;
         x8 = t8 + x8;
-        [:u32 output_ptr + 88] = b2;
+        [#unaligned :u32 output_ptr + 88] = b2;
         b3 = t7 + (b3 >>r 25);
-        x10 = work[2];
-        t12 = state_copy[12];
-        x11 = work[3];
-        t13 = state_copy[13];
+        [#unaligned :u32 output_ptr + 80] = b0;
+        x9 = t9 + x9;
         t11 = state_copy[11];
+        x11 = work[3];
+        x10 = work[2];
         t10 = state_copy[10];
-        [:u32 output_ptr + 96] = x8;
-        x10 = t10 + x10;
-        [:u32 output_ptr + 100] = x9;
+        t12 = state_copy[12];
+        t13 = state_copy[13];
+        [#unaligned :u32 output_ptr + 100] = x9;
         d1 = t13 + (d1 >>r 24);
-        [:u32 output_ptr + 92] = b3;
+        [#unaligned :u32 output_ptr + 92] = b3;
         d0 = t12 + (d0 >>r 24);
+        [#unaligned :u32 output_ptr + 96] = x8;
         x11 = t11 + x11;
-        t14 = state_copy[14];
+        x10 = t10 + x10;
         t15 = state_copy[15];
-        [:u32 output_ptr + 104] = x10;
+        t14 = state_copy[14];
+        [#unaligned :u32 output_ptr + 116] = d1;
         y3 = t15 + (d3 >>r 24);
-        [:u32 output_ptr + 108] = x11;
+        [#unaligned :u32 output_ptr + 112] = d0;
         y2 = t14 + (d2 >>r 24);
-        [:u32 output_ptr + 112] = d0;
+        [#unaligned :u32 output_ptr + 108] = x11;
         d0 = t12 + 1;
-        [:u32 output_ptr + 116] = d1;
-        b3 = cache[6];
-        a3 = cache[3];
-        c = state_copy[8];
-        e = cache[7];
-        b0 = state_copy[4];
-        d1 = cache[10];
-        len = saved_len;
+        [#unaligned :u32 output_ptr + 104] = x10;
+        a2 = cache[2];
         a0 = cache[0];
         d2 = cache[11];
-        a2 = cache[2];
-        [:u32 output_ptr + 124] = y3;
-        [:u32 output_ptr + 120] = y2;
-        len = len - 128;
+        len = saved_len;
+        b0 = state_copy[4];
+        c = state_copy[8];
+        d1 = cache[10];
+        e = cache[7];
+        b3 = cache[6];
+        a3 = cache[3];
+        [#unaligned :u32 output_ptr + 120] = y2;
+        [#unaligned :u32 output_ptr + 124] = y3;
         state_copy[12] = d0;
+        len = len - 128;
         saved_len = len;
         output_ptr = output_ptr + 128;
+        saved_output = output_ptr;
+    }
+
+    // An odd last block reuses the cached first-round values.
+    if (len >= 64) {
+        d0 = d0 ^ a0;
+        c = c + (d0 >>r 16);
+        b0 = b0 ^ c;
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        c = cache[8];
+        e = cache[9];
+        b1 = cache[4];
+        d3 = cache[12];
+        a1 = cache[1];
+        b2 = cache[5];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        b2 = e ^ (b2 >>r 20);
+        a2 = a2 + (b2 >>r 25);
+        d2 = a2 ^ (d2 >>r 24);
+        c = c + (d2 >>r 16);
+        b2 = c ^ (b2 >>r 25);
+        a2 = a2 + (b2 >>r 20);
+        d2 = a2 ^ (d2 >>r 16);
+        c = c + (d2 >>r 24);
+        b2 = c ^ (b2 >>r 20);
+        work[2] = c;
+        a3 = a3 + (b3 >>r 25);
+        d3 = a3 ^ (d3 >>r 24);
+        e = e + (d3 >>r 16);
+        b3 = e ^ (b3 >>r 25);
+        a3 = a3 + (b3 >>r 20);
+        d3 = a3 ^ (d3 >>r 16);
+        e = e + (d3 >>r 24);
+        work[3] = e;
+        b3 = e ^ (b3 >>r 20);
+        e = work[1];
+        c = work[0];
+        a0 = a0 + (b0 >>r 25);
+        d0 = a0 ^ (d0 >>r 24);
+        c = c + (d0 >>r 16);
+        b0 = c ^ (b0 >>r 25);
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        a1 = a1 + (b1 >>r 25);
+        d1 = a1 ^ (d1 >>r 24);
+        e = e + (d1 >>r 16);
+        b1 = e ^ (b1 >>r 25);
+        a1 = a1 + (b1 >>r 20);
+        d1 = a1 ^ (d1 >>r 16);
+        e = e + (d1 >>r 24);
+        b1 = e ^ (b1 >>r 20);
+        a2 = a2 + (b3 >>r 25);
+        d1 = a2 ^ (d1 >>r 24);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        e = work[3];
+        c = work[2];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        a1 = a1 + (b2 >>r 25);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        b2 = e ^ (b2 >>r 20);
+        a2 = a2 + (b2 >>r 25);
+        d2 = a2 ^ (d2 >>r 24);
+        c = c + (d2 >>r 16);
+        b2 = c ^ (b2 >>r 25);
+        a2 = a2 + (b2 >>r 20);
+        d2 = a2 ^ (d2 >>r 16);
+        c = c + (d2 >>r 24);
+        b2 = c ^ (b2 >>r 20);
+        work[2] = c;
+        a3 = a3 + (b3 >>r 25);
+        d3 = a3 ^ (d3 >>r 24);
+        e = e + (d3 >>r 16);
+        b3 = e ^ (b3 >>r 25);
+        a3 = a3 + (b3 >>r 20);
+        d3 = a3 ^ (d3 >>r 16);
+        e = e + (d3 >>r 24);
+        work[3] = e;
+        b3 = e ^ (b3 >>r 20);
+        e = work[1];
+        c = work[0];
+        a0 = a0 + (b0 >>r 25);
+        d0 = a0 ^ (d0 >>r 24);
+        c = c + (d0 >>r 16);
+        b0 = c ^ (b0 >>r 25);
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        a1 = a1 + (b1 >>r 25);
+        d1 = a1 ^ (d1 >>r 24);
+        e = e + (d1 >>r 16);
+        b1 = e ^ (b1 >>r 25);
+        a1 = a1 + (b1 >>r 20);
+        d1 = a1 ^ (d1 >>r 16);
+        e = e + (d1 >>r 24);
+        b1 = e ^ (b1 >>r 20);
+        a2 = a2 + (b3 >>r 25);
+        d1 = a2 ^ (d1 >>r 24);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        e = work[3];
+        c = work[2];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        a1 = a1 + (b2 >>r 25);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        b2 = e ^ (b2 >>r 20);
+        a2 = a2 + (b2 >>r 25);
+        d2 = a2 ^ (d2 >>r 24);
+        c = c + (d2 >>r 16);
+        b2 = c ^ (b2 >>r 25);
+        a2 = a2 + (b2 >>r 20);
+        d2 = a2 ^ (d2 >>r 16);
+        c = c + (d2 >>r 24);
+        b2 = c ^ (b2 >>r 20);
+        work[2] = c;
+        a3 = a3 + (b3 >>r 25);
+        d3 = a3 ^ (d3 >>r 24);
+        e = e + (d3 >>r 16);
+        b3 = e ^ (b3 >>r 25);
+        a3 = a3 + (b3 >>r 20);
+        d3 = a3 ^ (d3 >>r 16);
+        e = e + (d3 >>r 24);
+        work[3] = e;
+        b3 = e ^ (b3 >>r 20);
+        e = work[1];
+        c = work[0];
+        a0 = a0 + (b0 >>r 25);
+        d0 = a0 ^ (d0 >>r 24);
+        c = c + (d0 >>r 16);
+        b0 = c ^ (b0 >>r 25);
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        a1 = a1 + (b1 >>r 25);
+        d1 = a1 ^ (d1 >>r 24);
+        e = e + (d1 >>r 16);
+        b1 = e ^ (b1 >>r 25);
+        a1 = a1 + (b1 >>r 20);
+        d1 = a1 ^ (d1 >>r 16);
+        e = e + (d1 >>r 24);
+        b1 = e ^ (b1 >>r 20);
+        a2 = a2 + (b3 >>r 25);
+        d1 = a2 ^ (d1 >>r 24);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        e = work[3];
+        c = work[2];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        a1 = a1 + (b2 >>r 25);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        b2 = e ^ (b2 >>r 20);
+        a2 = a2 + (b2 >>r 25);
+        d2 = a2 ^ (d2 >>r 24);
+        c = c + (d2 >>r 16);
+        b2 = c ^ (b2 >>r 25);
+        a2 = a2 + (b2 >>r 20);
+        d2 = a2 ^ (d2 >>r 16);
+        c = c + (d2 >>r 24);
+        b2 = c ^ (b2 >>r 20);
+        work[2] = c;
+        a3 = a3 + (b3 >>r 25);
+        d3 = a3 ^ (d3 >>r 24);
+        e = e + (d3 >>r 16);
+        b3 = e ^ (b3 >>r 25);
+        a3 = a3 + (b3 >>r 20);
+        d3 = a3 ^ (d3 >>r 16);
+        e = e + (d3 >>r 24);
+        work[3] = e;
+        b3 = e ^ (b3 >>r 20);
+        e = work[1];
+        c = work[0];
+        a0 = a0 + (b0 >>r 25);
+        d0 = a0 ^ (d0 >>r 24);
+        c = c + (d0 >>r 16);
+        b0 = c ^ (b0 >>r 25);
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        a1 = a1 + (b1 >>r 25);
+        d1 = a1 ^ (d1 >>r 24);
+        e = e + (d1 >>r 16);
+        b1 = e ^ (b1 >>r 25);
+        a1 = a1 + (b1 >>r 20);
+        d1 = a1 ^ (d1 >>r 16);
+        e = e + (d1 >>r 24);
+        b1 = e ^ (b1 >>r 20);
+        a2 = a2 + (b3 >>r 25);
+        d1 = a2 ^ (d1 >>r 24);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        e = work[3];
+        c = work[2];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        a1 = a1 + (b2 >>r 25);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        b2 = e ^ (b2 >>r 20);
+        a2 = a2 + (b2 >>r 25);
+        d2 = a2 ^ (d2 >>r 24);
+        c = c + (d2 >>r 16);
+        b2 = c ^ (b2 >>r 25);
+        a2 = a2 + (b2 >>r 20);
+        d2 = a2 ^ (d2 >>r 16);
+        c = c + (d2 >>r 24);
+        b2 = c ^ (b2 >>r 20);
+        work[2] = c;
+        a3 = a3 + (b3 >>r 25);
+        d3 = a3 ^ (d3 >>r 24);
+        e = e + (d3 >>r 16);
+        b3 = e ^ (b3 >>r 25);
+        a3 = a3 + (b3 >>r 20);
+        d3 = a3 ^ (d3 >>r 16);
+        e = e + (d3 >>r 24);
+        work[3] = e;
+        b3 = e ^ (b3 >>r 20);
+        e = work[1];
+        c = work[0];
+        a0 = a0 + (b0 >>r 25);
+        d0 = a0 ^ (d0 >>r 24);
+        c = c + (d0 >>r 16);
+        b0 = c ^ (b0 >>r 25);
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        a1 = a1 + (b1 >>r 25);
+        d1 = a1 ^ (d1 >>r 24);
+        e = e + (d1 >>r 16);
+        b1 = e ^ (b1 >>r 25);
+        a1 = a1 + (b1 >>r 20);
+        d1 = a1 ^ (d1 >>r 16);
+        e = e + (d1 >>r 24);
+        b1 = e ^ (b1 >>r 20);
+        a2 = a2 + (b3 >>r 25);
+        d1 = a2 ^ (d1 >>r 24);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        e = work[3];
+        c = work[2];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        a1 = a1 + (b2 >>r 25);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        b2 = e ^ (b2 >>r 20);
+        a2 = a2 + (b2 >>r 25);
+        d2 = a2 ^ (d2 >>r 24);
+        c = c + (d2 >>r 16);
+        b2 = c ^ (b2 >>r 25);
+        a2 = a2 + (b2 >>r 20);
+        d2 = a2 ^ (d2 >>r 16);
+        c = c + (d2 >>r 24);
+        b2 = c ^ (b2 >>r 20);
+        work[2] = c;
+        a3 = a3 + (b3 >>r 25);
+        d3 = a3 ^ (d3 >>r 24);
+        e = e + (d3 >>r 16);
+        b3 = e ^ (b3 >>r 25);
+        a3 = a3 + (b3 >>r 20);
+        d3 = a3 ^ (d3 >>r 16);
+        e = e + (d3 >>r 24);
+        work[3] = e;
+        b3 = e ^ (b3 >>r 20);
+        e = work[1];
+        c = work[0];
+        a0 = a0 + (b0 >>r 25);
+        d0 = a0 ^ (d0 >>r 24);
+        c = c + (d0 >>r 16);
+        b0 = c ^ (b0 >>r 25);
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        a1 = a1 + (b1 >>r 25);
+        d1 = a1 ^ (d1 >>r 24);
+        e = e + (d1 >>r 16);
+        b1 = e ^ (b1 >>r 25);
+        a1 = a1 + (b1 >>r 20);
+        d1 = a1 ^ (d1 >>r 16);
+        e = e + (d1 >>r 24);
+        b1 = e ^ (b1 >>r 20);
+        a2 = a2 + (b3 >>r 25);
+        d1 = a2 ^ (d1 >>r 24);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        e = work[3];
+        c = work[2];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        a1 = a1 + (b2 >>r 25);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        b2 = e ^ (b2 >>r 20);
+        a2 = a2 + (b2 >>r 25);
+        d2 = a2 ^ (d2 >>r 24);
+        c = c + (d2 >>r 16);
+        b2 = c ^ (b2 >>r 25);
+        a2 = a2 + (b2 >>r 20);
+        d2 = a2 ^ (d2 >>r 16);
+        c = c + (d2 >>r 24);
+        b2 = c ^ (b2 >>r 20);
+        work[2] = c;
+        a3 = a3 + (b3 >>r 25);
+        d3 = a3 ^ (d3 >>r 24);
+        e = e + (d3 >>r 16);
+        b3 = e ^ (b3 >>r 25);
+        a3 = a3 + (b3 >>r 20);
+        d3 = a3 ^ (d3 >>r 16);
+        e = e + (d3 >>r 24);
+        work[3] = e;
+        b3 = e ^ (b3 >>r 20);
+        e = work[1];
+        c = work[0];
+        a0 = a0 + (b0 >>r 25);
+        d0 = a0 ^ (d0 >>r 24);
+        c = c + (d0 >>r 16);
+        b0 = c ^ (b0 >>r 25);
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        a1 = a1 + (b1 >>r 25);
+        d1 = a1 ^ (d1 >>r 24);
+        e = e + (d1 >>r 16);
+        b1 = e ^ (b1 >>r 25);
+        a1 = a1 + (b1 >>r 20);
+        d1 = a1 ^ (d1 >>r 16);
+        e = e + (d1 >>r 24);
+        b1 = e ^ (b1 >>r 20);
+        a2 = a2 + (b3 >>r 25);
+        d1 = a2 ^ (d1 >>r 24);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        e = work[3];
+        c = work[2];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        a1 = a1 + (b2 >>r 25);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        b2 = e ^ (b2 >>r 20);
+        a2 = a2 + (b2 >>r 25);
+        d2 = a2 ^ (d2 >>r 24);
+        c = c + (d2 >>r 16);
+        b2 = c ^ (b2 >>r 25);
+        a2 = a2 + (b2 >>r 20);
+        d2 = a2 ^ (d2 >>r 16);
+        c = c + (d2 >>r 24);
+        b2 = c ^ (b2 >>r 20);
+        work[2] = c;
+        a3 = a3 + (b3 >>r 25);
+        d3 = a3 ^ (d3 >>r 24);
+        e = e + (d3 >>r 16);
+        b3 = e ^ (b3 >>r 25);
+        a3 = a3 + (b3 >>r 20);
+        d3 = a3 ^ (d3 >>r 16);
+        e = e + (d3 >>r 24);
+        work[3] = e;
+        b3 = e ^ (b3 >>r 20);
+        e = work[1];
+        c = work[0];
+        a0 = a0 + (b0 >>r 25);
+        d0 = a0 ^ (d0 >>r 24);
+        c = c + (d0 >>r 16);
+        b0 = c ^ (b0 >>r 25);
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        a1 = a1 + (b1 >>r 25);
+        d1 = a1 ^ (d1 >>r 24);
+        e = e + (d1 >>r 16);
+        b1 = e ^ (b1 >>r 25);
+        a1 = a1 + (b1 >>r 20);
+        d1 = a1 ^ (d1 >>r 16);
+        e = e + (d1 >>r 24);
+        b1 = e ^ (b1 >>r 20);
+        a2 = a2 + (b3 >>r 25);
+        d1 = a2 ^ (d1 >>r 24);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        e = work[3];
+        c = work[2];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        a1 = a1 + (b2 >>r 25);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        b2 = e ^ (b2 >>r 20);
+        a2 = a2 + (b2 >>r 25);
+        d2 = a2 ^ (d2 >>r 24);
+        c = c + (d2 >>r 16);
+        b2 = c ^ (b2 >>r 25);
+        a2 = a2 + (b2 >>r 20);
+        d2 = a2 ^ (d2 >>r 16);
+        c = c + (d2 >>r 24);
+        b2 = c ^ (b2 >>r 20);
+        work[2] = c;
+        a3 = a3 + (b3 >>r 25);
+        d3 = a3 ^ (d3 >>r 24);
+        e = e + (d3 >>r 16);
+        b3 = e ^ (b3 >>r 25);
+        a3 = a3 + (b3 >>r 20);
+        d3 = a3 ^ (d3 >>r 16);
+        e = e + (d3 >>r 24);
+        work[3] = e;
+        b3 = e ^ (b3 >>r 20);
+        e = work[1];
+        c = work[0];
+        a0 = a0 + (b0 >>r 25);
+        d0 = a0 ^ (d0 >>r 24);
+        c = c + (d0 >>r 16);
+        b0 = c ^ (b0 >>r 25);
+        a0 = a0 + (b0 >>r 20);
+        d0 = a0 ^ (d0 >>r 16);
+        c = c + (d0 >>r 24);
+        b0 = c ^ (b0 >>r 20);
+        a1 = a1 + (b1 >>r 25);
+        d1 = a1 ^ (d1 >>r 24);
+        e = e + (d1 >>r 16);
+        b1 = e ^ (b1 >>r 25);
+        a1 = a1 + (b1 >>r 20);
+        d1 = a1 ^ (d1 >>r 16);
+        e = e + (d1 >>r 24);
+        b1 = e ^ (b1 >>r 20);
+        a2 = a2 + (b3 >>r 25);
+        d1 = a2 ^ (d1 >>r 24);
+        c = c + (d1 >>r 16);
+        b3 = c ^ (b3 >>r 25);
+        a2 = a2 + (b3 >>r 20);
+        d1 = a2 ^ (d1 >>r 16);
+        c = c + (d1 >>r 24);
+        b3 = c ^ (b3 >>r 20);
+        work[0] = c;
+        a3 = a3 + (b0 >>r 25);
+        d2 = a3 ^ (d2 >>r 24);
+        e = e + (d2 >>r 16);
+        b0 = e ^ (b0 >>r 25);
+        a3 = a3 + (b0 >>r 20);
+        d2 = a3 ^ (d2 >>r 16);
+        e = e + (d2 >>r 24);
+        work[1] = e;
+        b0 = e ^ (b0 >>r 20);
+        e = work[3];
+        c = work[2];
+        a0 = a0 + (b1 >>r 25);
+        d3 = a0 ^ (d3 >>r 24);
+        c = c + (d3 >>r 16);
+        b1 = c ^ (b1 >>r 25);
+        a0 = a0 + (b1 >>r 20);
+        d3 = a0 ^ (d3 >>r 16);
+        c = c + (d3 >>r 24);
+        b1 = c ^ (b1 >>r 20);
+        work[2] = c;
+        a1 = a1 + (b2 >>r 25);
+        d0 = a1 ^ (d0 >>r 24);
+        e = e + (d0 >>r 16);
+        b2 = e ^ (b2 >>r 25);
+        a1 = a1 + (b2 >>r 20);
+        d0 = a1 ^ (d0 >>r 16);
+        e = e + (d0 >>r 24);
+        work[3] = e;
+        b2 = e ^ (b2 >>r 20);
+        output_ptr = saved_output;
+        t0 = state_copy[0];
+        a0 = t0 + a0;
+        t1 = state_copy[1];
+        [#unaligned :u32 output_ptr + 0] = a0;
+        a1 = t1 + a1;
+        t2 = state_copy[2];
+        t3 = state_copy[3];
+        [#unaligned :u32 output_ptr + 4] = a1;
+        a2 = t2 + a2;
+        a3 = t3 + a3;
+        t6 = state_copy[6];
+        t4 = state_copy[4];
+        t5 = state_copy[5];
+        [#unaligned :u32 output_ptr + 12] = a3;
+        b1 = t5 + (b1 >>r 25);
+        [#unaligned :u32 output_ptr + 8] = a2;
+        b0 = t4 + (b0 >>r 25);
+        b2 = t6 + (b2 >>r 25);
+        x9 = work[1];
+        x8 = work[0];
+        t9 = state_copy[9];
+        t7 = state_copy[7];
+        t8 = state_copy[8];
+        [#unaligned :u32 output_ptr + 24] = b2;
+        x8 = t8 + x8;
+        [#unaligned :u32 output_ptr + 16] = b0;
+        x9 = t9 + x9;
+        [#unaligned :u32 output_ptr + 20] = b1;
+        b3 = t7 + (b3 >>r 25);
+        x11 = work[3];
+        t10 = state_copy[10];
+        t13 = state_copy[13];
+        t11 = state_copy[11];
+        t12 = state_copy[12];
+        x10 = work[2];
+        [#unaligned :u32 output_ptr + 36] = x9;
+        d1 = t13 + (d1 >>r 24);
+        [#unaligned :u32 output_ptr + 32] = x8;
+        d0 = t12 + (d0 >>r 24);
+        [#unaligned :u32 output_ptr + 28] = b3;
+        x11 = t11 + x11;
+        x10 = t10 + x10;
+        t14 = state_copy[14];
+        t15 = state_copy[15];
+        [#unaligned :u32 output_ptr + 40] = x10;
+        y2 = t14 + (d2 >>r 24);
+        [#unaligned :u32 output_ptr + 48] = d0;
+        y3 = t15 + (d3 >>r 24);
+        [#unaligned :u32 output_ptr + 52] = d1;
+        d0 = t12 + 1;
+        [#unaligned :u32 output_ptr + 44] = x11;
+        len = saved_len;
+        [#unaligned :u32 output_ptr + 56] = y2;
+        len = len - 64;
+        [#unaligned :u32 output_ptr + 60] = y3;
+        state_copy[12] = d0;
+        saved_len = len;
+        output_ptr = output_ptr + 64;
         saved_output = output_ptr;
     }
 
@@ -2143,6 +3310,8 @@ fn chacha20_blocks_cached(reg u32 output_ptr, reg ptr u32[16] input_ptr, reg u32
     return output_ptr, input_ptr, len;
 }
 
+// Store one complete block directly to the destination, at any address.
+// Return the destination address advanced by 64 bytes.
 fn chacha20_block_words(reg u32 output_ptr, reg ptr u32[16] input_ptr) -> reg u32 {
     stack u32[8] work;
     stack u32 saved_output;
@@ -2699,95 +3868,95 @@ fn chacha20_block_words(reg u32 output_ptr, reg ptr u32[16] input_ptr) -> reg u3
     // Feed-forward and output for the eight register-resident words.
     u = input_ptr[0];
     a0 += u;
-    [:u32 output_ptr] = a0;
+    [#unaligned :u32 output_ptr] = a0;
     output_ptr += 4;
 
     u = input_ptr[1];
     a1 += u;
-    [:u32 output_ptr] = a1;
+    [#unaligned :u32 output_ptr] = a1;
     output_ptr += 4;
 
     u = input_ptr[2];
     a2 += u;
-    [:u32 output_ptr] = a2;
+    [#unaligned :u32 output_ptr] = a2;
     output_ptr += 4;
 
     u = input_ptr[3];
     a3 += u;
-    [:u32 output_ptr] = a3;
+    [#unaligned :u32 output_ptr] = a3;
     output_ptr += 4;
 
     u = input_ptr[4];
     b0 += u;
-    [:u32 output_ptr] = b0;
+    [#unaligned :u32 output_ptr] = b0;
     output_ptr += 4;
 
     u = input_ptr[5];
     b1 += u;
-    [:u32 output_ptr] = b1;
+    [#unaligned :u32 output_ptr] = b1;
     output_ptr += 4;
 
     u = input_ptr[6];
     b2 += u;
-    [:u32 output_ptr] = b2;
+    [#unaligned :u32 output_ptr] = b2;
     output_ptr += 4;
 
     u = input_ptr[7];
     b3 += u;
-    [:u32 output_ptr] = b3;
+    [#unaligned :u32 output_ptr] = b3;
     output_ptr += 4;
 
     // Feed-forward and output for state words 8-15.
     t = pwork[0];
     u = input_ptr[8];
     t += u;
-    [:u32 output_ptr] = t;
+    [#unaligned :u32 output_ptr] = t;
     output_ptr += 4;
 
     t = pwork[1];
     u = input_ptr[9];
     t += u;
-    [:u32 output_ptr] = t;
+    [#unaligned :u32 output_ptr] = t;
     output_ptr += 4;
 
     t = pwork[2];
     u = input_ptr[10];
     t += u;
-    [:u32 output_ptr] = t;
+    [#unaligned :u32 output_ptr] = t;
     output_ptr += 4;
 
     t = pwork[3];
     u = input_ptr[11];
     t += u;
-    [:u32 output_ptr] = t;
+    [#unaligned :u32 output_ptr] = t;
     output_ptr += 4;
 
     t = pwork[4];
     t = t >>r 24;
     u = input_ptr[12];
     t += u;
-    [:u32 output_ptr] = t;
+    [#unaligned :u32 output_ptr] = t;
     output_ptr += 4;
 
     t = pwork[5];
     t = t >>r 24;
     u = input_ptr[13];
     t += u;
-    [:u32 output_ptr] = t;
+    [#unaligned :u32 output_ptr] = t;
     output_ptr += 4;
 
     t = pwork[6];
     t = t >>r 24;
     u = input_ptr[14];
     t += u;
-    [:u32 output_ptr] = t;
+    [#unaligned :u32 output_ptr] = t;
     output_ptr += 4;
 
     t = pwork[7];
     t = t >>r 24;
     u = input_ptr[15];
     t += u;
-    [:u32 output_ptr] = t;
+    [#unaligned :u32 output_ptr] = t;
     output_ptr += 4;
 
     return output_ptr;
@@ -2798,60 +3967,56 @@ inline fn chacha20_encrypt_bytes(reg ptr u32[16] state_ptr, reg u32 msg_ptr, reg
     stack u32 saved_ct;
     stack u32 saved_len;
     reg ptr u8[64] pblock;
-    reg u32 take i t alignment;
+    reg u32 i t words_end;
 
     // This assignment's interface generates keystream; msg_ptr is unused.
+    // Output stores accept any address; the address and the length are public.
+    if (msg_len >= 128) {
+        ct_ptr, state_ptr, msg_len = chacha20_blocks_cached(ct_ptr, state_ptr, msg_len);
+    }
+    if (msg_len >= 64) {
+        // Keep the remaining length off-register during the round core.
+        saved_len = msg_len;
+        ct_ptr = chacha20_block_words(ct_ptr, state_ptr);
+        msg_len = saved_len;
 
-    // Both the address and the length are public.
-    alignment = ct_ptr;
-    alignment &= 3;
-    if (alignment == 0) {
-        if (msg_len >= 128) {
-            // Pairs of full blocks run inside one call; a last single block follows.
-            ct_ptr, state_ptr, msg_len = chacha20_blocks_cached(ct_ptr, state_ptr, msg_len);
-        }
-        while (msg_len >= 64) {
-            // Keep the remaining length off-register during the round core.
-            saved_len = msg_len;
-            ct_ptr = chacha20_block_words(ct_ptr, state_ptr);
-            msg_len = saved_len;
-
-            t = state_ptr[12];
-            t += 1;
-            state_ptr[12] = t;
-            msg_len -= 64;
-        }
+        t = state_ptr[12];
+        t += 1;
+        state_ptr[12] = t;
+        msg_len -= 64;
     }
 
-    // Byte fallback for unaligned output and any final partial block.
-    pblock = block;
-    while (msg_len > 0) {
-        // These public values are not inputs to the buffered block helper.
+    // The final block contributes fewer than 64 output bytes.
+    if (msg_len > 0) {
+        pblock = block;
         saved_ct = ct_ptr;
         saved_len = msg_len;
         pblock = chacha20_block(pblock, state_ptr);
         ct_ptr = saved_ct;
         msg_len = saved_len;
 
-        // The final block may contribute fewer than 64 output bytes.
-        take = 64;
-        if (msg_len < 64) {
-            take = msg_len;
-        }
-
+        // Bounding i by the length lets the safety checker prove i stays in the block.
         i = 0;
-        while (i < take) {
+        if (msg_len >= 4) {
+            words_end = msg_len;
+            words_end -= 3;
+            while (i < words_end) {
+                t = pblock.[#unaligned :u32 i];
+                [#unaligned :u32 ct_ptr] = t;
+                ct_ptr += 4;
+                i += 4;
+            }
+        }
+        while (i < msg_len) {
             t = (32u)pblock[i];
             [:u8 ct_ptr] = (8u)t;
             ct_ptr += 1;
             i += 1;
         }
 
-        // Consume the block, including any discarded final bytes.
         t = state_ptr[12];
         t += 1;
         state_ptr[12] = t;
-        msg_len -= take;
     }
 
     return state_ptr;

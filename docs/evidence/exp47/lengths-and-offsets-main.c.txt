@@ -1,0 +1,15 @@
+// Cycles of one crypto_stream_chacha20_ietf call by length and output offset (minimum of 9 calls).
+#include <stdio.h>
+#include <stdint.h>
+#include "hal.h"
+#include "chacha20_wrapper.h"
+#define CYC (*(volatile uint32_t*)0xE0001004)
+static uint8_t out[1040] __attribute__((aligned(4))), key[32], nonce[12];
+static const uint16_t L[]={1,16,63,64,65,127,128,191,192,256,320,960,1023,1024,1025};
+static uint32_t m(uint32_t off,uint32_t len){uint32_t b=~0u;for(int i=0;i<9;i++){uint32_t t=CYC;crypto_stream_chacha20_ietf(out+off,nonce,key,len);t=CYC-t;if(t<b)b=t;}return b;}
+int main(void){hal_setup(CLOCK_BENCHMARK);
+ *(volatile uint32_t*)0xE000EDFC|=1u<<24;*(volatile uint32_t*)0xE0001000|=1;
+ for(int i=0;i<32;i++)key[i]=i; char s[64];
+ while(1){hal_send_str("BEGIN\n");
+  for(unsigned o=0;o<2;o++)for(unsigned k=0;k<sizeof L/sizeof*L;k++){snprintf(s,64,"R %u %u %lu\n",o,L[k],(unsigned long)m(o,L[k]));hal_send_str(s);}
+  hal_send_str("END\n");for(volatile int i=0;i<2000000;i++);}}

@@ -1,0 +1,30 @@
+# cmd: make test-extended-qemu
+# start: 2026-12-15T23:21:34Z
+Prepared validation harness at <checkout>/.course/ecsw-assignments-public
+Implementation SHA-256: e4e3fd04aaf3fdaf2aceb277ff4ef0e9aeb82873a1ba746912e0c644050ec522
+Only the generated dependency checkout was updated.
+Reference: OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+PASS: OpenSSL mapping matches the supplied RFC 8439 vector
+make[1]: Entering directory '<checkout>/tests/firmware'
+   text	   data	    bss	    dec	    hex	filename
+  26432	     88	   3872	  30392	   76b8	<checkout>/.build/extended/chacha20_extended.elf
+make[1]: Leaving directory '<checkout>/tests/firmware'
+Reference: OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+PASS: OpenSSL mapping matches the supplied RFC 8439 vector
+Running 708 compiled-ARM cases, seed=8439
+PASS: 50/708 cases
+PASS: 100/708 cases
+PASS: 150/708 cases
+PASS: 200/708 cases
+PASS: 250/708 cases
+PASS: 300/708 cases
+PASS: 350/708 cases
+PASS: 400/708 cases
+PASS: 450/708 cases
+PASS: 500/708 cases
+PASS: 550/708 cases
+PASS: 600/708 cases
+PASS: 650/708 cases
+PASS: 700/708 cases
+PASS: All 708 extended correctness cases passed
+# end: 2026-12-15T23:23:33Z exit=0

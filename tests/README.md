@@ -77,7 +77,7 @@ correctness transport nor the benchmark handler is enlarged by this suite.
 
 All 708 default cases passed against the compiled ARM implementation under
 QEMU in the pinned environment. Host checks also exercised the reference
-mapping, protocol, and injected-failure detection. Current EXP46 QEMU evidence is [here](../docs/evidence/exp46/test-extended-qemu.txt); EXP34_P evidence is [here](../docs/evidence/exp34p/test-extended-qemu.txt); EXP23 evidence is [here](../docs/evidence/exp23/test-extended-qemu.txt).
+mapping, protocol, and injected-failure detection. Current EXP47 QEMU evidence is [here](../docs/evidence/exp47/test-extended-qemu.txt); EXP46 evidence is [here](../docs/evidence/exp46/test-extended-qemu.txt); EXP34_P evidence is [here](../docs/evidence/exp34p/test-extended-qemu.txt); EXP23 evidence is [here](../docs/evidence/exp23/test-extended-qemu.txt).
 The earlier evidence remains under `docs/evidence/extended/`. EXP23 additionally
 passed [24 hardware boundary tests](../docs/evidence/exp23/EXP23-board-boundaries-38400.txt)
 for lengths 1023–1025, offsets 0–3 and both streaming entry points.
@@ -86,8 +86,9 @@ for lengths 1023–1025, offsets 0–3 and both streaming entry points.
 STM32F407G-DISC1 through the extended board firmware: lengths 1023–1025,
 offsets 0–3, both entry points and all three key/nonce patterns, 72 cases, each
 compared with OpenSSL. It refuses to run unless the firmware was built from the
-current `src/chacha20.jazz`. EXP46 and
-EXP34_P passed all 72 ([EXP46 runs](../docs/evidence/exp46/board-boundaries.txt),
+current `src/chacha20.jazz`. EXP47, EXP46 and
+EXP34_P passed all 72 ([EXP47 runs](../docs/evidence/exp47/board-boundaries.txt),
+[EXP46 runs](../docs/evidence/exp46/board-boundaries.txt),
 [EXP34_P excerpt](../docs/evidence/exp34p/board-boundaries-excerpt.txt)). A
 serial adapter that drops characters can make single cases fail; see the
 [verification record](../docs/verification.md#failed-cases-in-the-board-boundary-runs).

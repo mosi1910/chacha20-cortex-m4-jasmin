@@ -2,7 +2,7 @@
 
 **This is not the verified source.** The released and fully checked
 implementation is [src/chacha20.jazz](../../src/chacha20.jazz). Since v1.3.0
-(EXP46, 13,204.53 cycles) it is also faster than this experiment, which is kept
+(13,204.53 cycles) it is also faster than this experiment, which is kept
 for reference. The comparison below is with v1.2.0, the release it was based on.
 
 | | EXP34_P (v1.2.0) | EXP38_H_P0 (this directory) |

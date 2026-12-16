@@ -1,0 +1,52 @@
+warning: support of the ARMv7 architecture is experimental
+Configuration file loaded: <checkout>/verification/configs/encrypt_bytes_0_1025.json
+"<checkout>/src/chacha20.jazz", line 946 (61-64)
+warning: unused variable i12.323
+"<checkout>/src/chacha20.jazz", line 946 (65-67)
+warning: unused variable i4.324
+"<checkout>/src/chacha20.jazz", line 946 (68-70)
+warning: unused variable i8.325
+"<checkout>/src/chacha20.jazz", line 946 (71-73)
+warning: unused variable k0.326
+"<checkout>/src/chacha20.jazz", line 946 (78-81)
+warning: unused variable pa2.328
+"<checkout>/src/chacha20.jazz", line 946 (82-85)
+warning: unused variable pa3.329
+"<checkout>/src/chacha20.jazz", line 946 (94-97)
+warning: unused variable pb3.332
+"<checkout>/src/chacha20.jazz", line 946 (98-101)
+warning: unused variable pc1.333
+"<checkout>/src/chacha20.jazz", line 946 (110-113)
+warning: unused variable pd1.336
+"<checkout>/src/chacha20.jazz", line 946 (114-117)
+warning: unused variable pd2.337
+"<checkout>/src/chacha20.jazz", line 3965 (68-75)
+warning: unused variable msg_ptr.385
+"<checkout>/src/chacha20.jazz", line 3301 (8-28)
+warning: Instruction only assigns dead variables
+"<checkout>/src/chacha20.jazz", line 3302 (8-24)
+warning: Instruction only assigns dead variables
+Checker configuration parameters:
+{ "input_range": { "msg_len": { "min": "0", "max": "1025" } } }
+
+Analyzing function test_chacha20_encrypt_bytes
+Warnings:
+  Input variable [msg_len] assumed to be initially in [0; 1025]
+
+
+
+
+*** No Safety Violation
+
+Memory ranges:
+  mem_state_ptr: [0; 0]
+  mem_msg_ptr: [0; 0]
+  mem_ct_ptr: [0; 1025]
+  mem_msg_len: [0; 0]
+
+* Rel:
+{inv_msg_ptr ≥ 0, inv_ct_ptr ≥ 0, mem_ct_ptr ≥ 0, inv_msg_len ≥ mem_ct_ptr, inv_msg_ptr ≤ 4294967295, inv_msg_len ≤ 1025, inv_ct_ptr ≤ 4294967295, mem_msg_len = 0, mem_msg_ptr = 0, mem_state_ptr = 0}
+mem_ct_ptr ∊ [0; 1025]
+mem_msg_len ∊ [0; 0]
+mem_msg_ptr ∊ [0; 0]
+mem_state_ptr ∊ [0; 0]

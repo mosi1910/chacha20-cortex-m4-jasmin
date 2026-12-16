@@ -1,6 +1,10 @@
 # Hardware benchmark evidence
 
-## Current EXP46 result
+## Current EXP47 result
+
+EXP47 (v1.3.1): 13,200.53 cycles per aligned 1,024-byte call, the same in two separately flashed 100-call batches. The same session measured 1,522.53, 1,846.53 and 3,468.53 cycles for 64, 128 and 256 bytes. See the [benchmark log](../docs/evidence/exp47/benchmark.txt) and [other lengths and an unaligned output](../docs/evidence/exp47/lengths-and-offsets.txt).
+
+## Previous EXP46 result
 
 EXP46 (v1.3.0): 13,204.53 cycles per aligned 1,024-byte call, the same in two separately flashed 100-call batches. The same session measured 1,536.53, 1,850.53 and 3,472.53 cycles for 64, 128 and 256 bytes. See the [benchmark log](../docs/evidence/exp46/benchmark.txt), the [v1.2.0 control](../docs/evidence/exp46/benchmark-exp34p.txt) and [other lengths and an unaligned output](../docs/evidence/exp46/lengths-and-offsets.txt).
 

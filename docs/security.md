@@ -25,8 +25,8 @@ flow and addresses, not independence of output values from the key.
 The software constant-time model considers an observer of execution timing,
 control flow, and memory-access patterns. With the same public inputs, changing
 secret key/state values must not change branch decisions or memory addresses
-in the checker model. Public length and destination alignment may change the
-execution path and cost; they are not hidden by this API.
+in the checker model. Public length may change the execution path, and length and
+destination alignment may change the cost; they are not hidden by this API.
 
 Plain `jasmin-ct` passed for the existing annotations. This is a result under
 the tool's supported model and assumptions, not a proof covering every
@@ -40,11 +40,11 @@ execution attacks. It uses no speculative constant-time mechanism.
 - Quarterround operations are fixed-width addition, XOR, and fixed rotations.
 - The round count is fixed. Unrolling and register caching do not introduce
   secret-dependent choices.
-- The aligned full-block path is selected using the public destination address
-  and remaining length. The two-block loop and its counter-independent
-  precomputation are also selected using public length and alignment.
-- The buffered path uses byte stores for unaligned destinations and final
-  partial blocks. The copy count is derived from public length.
+- The full-block paths are selected using the public remaining length. The
+  two-block loop and its counter-independent precomputation are also selected
+  using that length. The output address does not select a path.
+- A final partial block is written from a buffer. The copy count is derived
+  from public length.
 - Secret words are values to be processed, never table indexes or branch
   conditions. Source and generated-code changes require renewed analysis.
 
@@ -54,6 +54,12 @@ Callers must provide valid readable key/nonce inputs and sufficient writable
 output storage. Key and nonce are still read by the top-level setup even for
 an empty output request. Treat input, output, and component-state storage as
 disjoint; this project's tests do not establish an aliasing contract.
+
+Output may start at any address. Full blocks are written with word stores that
+can be unaligned, so `UNALIGN_TRP` in the Cortex-M4 configuration register must
+keep its reset value of zero and the output must be in normal memory, not device
+memory. An output address that is a multiple of four avoids unaligned stores of
+full blocks.
 
 The output object and all accessed addresses must fit the 32-bit target address
 space without pointer-arithmetic wrap. Compiler checks do not add runtime
@@ -90,9 +96,9 @@ layer. A zero-length component call consumes no counters.
 ### Length arithmetic
 
 The two-block loop runs while `len >= 128` and subtracts 128 per pass. For a
-single full block, `msg_len >= 64` precedes subtracting 64. In the byte
-path, `take` is at most 64 and at most the remaining public length before it
-is subtracted. These conditions explain why those length subtractions do not
+single full block, `msg_len >= 64` precedes subtracting 64. For the
+partial block, the index is compared with a remaining length below 64, which
+also bounds it inside the 64-byte buffer. These conditions explain why those length subtractions do not
 underflow. Pointer arithmetic and counter exhaustion need their separate
 preconditions above. No claim is made that every possible 32-bit length has
 been proved safe.
@@ -117,7 +123,7 @@ evidence of an exploitable bug.
 The wider configurations live under `verification/configs/`. They retain the
 original configuration schema and expand only the public length intervals.
 Original course configurations remain unchanged. Both entry points have now passed the separate 0–1025 checks.
-Current evidence is preserved in [EXP46 logs](evidence/exp46/), for v1.2.0 in [EXP34_P logs](evidence/exp34p/) and, for v1.1.0, in [EXP23 logs](evidence/exp23/); the earlier
+Current evidence is preserved in [EXP47 logs](evidence/exp47/), for v1.3.0 in [EXP46 logs](evidence/exp46/), for v1.2.0 in [EXP34_P logs](evidence/exp34p/) and, for v1.1.0, in [EXP23 logs](evidence/exp23/); the earlier
 `docs/evidence/extended-safety/` directory belongs to v1.0.0.
 
 ## Other limits

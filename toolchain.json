@@ -4,7 +4,7 @@
   "course_revision_source": "Commit stored in the supplied GitHub source ZIP comment.",
   "jasmin_version": "2025.06.3",
   "jasmin_architecture": "arm-m4",
-  "verified_implementation_sha256": "f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a",
+  "verified_implementation_sha256": "e4e3fd04aaf3fdaf2aceb277ff4ef0e9aeb82873a1ba746912e0c644050ec522",
   "upstream_file_sha256": {
     "assignment1-chacha20/src/main.c": "7e7af5dceeae6bc1c08802e326c854db52cd7d0dda4fd8a6ed28ef6f5f4b9dca",
     "assignment1-chacha20/tests/test_chacha20.py": "681139b63216960268444497cccfc6e833d0129b81f025cb4b99fe4bcd2d56be",

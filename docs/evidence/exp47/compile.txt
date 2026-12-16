@@ -1,0 +1,30 @@
+# cmd: make compile
+# start: 2026-12-15T23:16:02Z
+warning: support of the ARMv7 architecture is experimental
+"src/chacha20.jazz", line 946 (61-64)
+warning: unused variable i12.323
+"src/chacha20.jazz", line 946 (65-67)
+warning: unused variable i4.324
+"src/chacha20.jazz", line 946 (68-70)
+warning: unused variable i8.325
+"src/chacha20.jazz", line 946 (71-73)
+warning: unused variable k0.326
+"src/chacha20.jazz", line 946 (78-81)
+warning: unused variable pa2.328
+"src/chacha20.jazz", line 946 (82-85)
+warning: unused variable pa3.329
+"src/chacha20.jazz", line 946 (94-97)
+warning: unused variable pb3.332
+"src/chacha20.jazz", line 946 (98-101)
+warning: unused variable pc1.333
+"src/chacha20.jazz", line 946 (110-113)
+warning: unused variable pd1.336
+"src/chacha20.jazz", line 946 (114-117)
+warning: unused variable pd2.337
+"src/chacha20.jazz", line 3965 (68-75)
+warning: unused variable msg_ptr.385
+"src/chacha20.jazz", line 3301 (8-28)
+warning: Instruction only assigns dead variables
+"src/chacha20.jazz", line 3302 (8-24)
+warning: Instruction only assigns dead variables
+# end: 2026-12-15T23:16:12Z exit=0

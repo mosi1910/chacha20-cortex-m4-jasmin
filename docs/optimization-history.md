@@ -161,6 +161,35 @@ experiment could not complete.
 ### Verification
 
 The [EXP46 evidence](evidence/exp46/) holds the complete logs and a SHA-256
-manifest. Verify it from the repository root:
+manifest. To verify it, check out the `v1.3.0` tag and run:
 
     sha256sum -c docs/evidence/exp46/source.sha256
+
+## v1.3.1: any address and any length
+
+`EXP47` keeps the two-block loop of EXP46 and removes the slow cases around it.
+The 1,024-byte benchmark barely moves (13,204.53 to **13,200.53** cycles); the
+gain is everywhere else.
+
+| Change | Example | v1.3.0 | v1.3.1 |
+| --- | --- | ---: | ---: |
+| Word stores that accept any address, so the byte path for unaligned output is gone | 1,024 B, unaligned | 38,325 | 13,987 |
+| An odd last block stays in the cached core | 192 B, aligned | 3,260 | 2,711 |
+| The final partial block is copied by words, then bytes | 1,023 B, aligned | 15,372 | 14,019 |
+
+These values come from the [cycle-counter harness](evidence/exp47/lengths-and-offsets.txt).
+The cost is code size: 13,044 bytes became 18,746.
+
+### A safety violation found on the way
+
+The first draft of EXP47 passed every functional test, but the safety checker
+reported two possible violations in the copy of the partial block. The loop
+counted the remaining length down while the index went up, and the checker could
+not relate the two, so it could not show that the index stays inside the
+64-byte buffer. The released loop compares the index with the length directly.
+The checker proves it, and it is also one cycle faster.
+
+The [EXP47 evidence](evidence/exp47/) holds the complete logs. Verify the
+published source from the repository root:
+
+    sha256sum -c docs/evidence/exp47/source.sha256

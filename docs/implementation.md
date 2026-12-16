@@ -20,12 +20,13 @@ message. This naming is retained to preserve the original ABI and tests.
 
 | Condition | Path | Output |
 | --- | --- | --- |
-| Aligned output; at least 128 bytes left | `chacha20_blocks_cached` | Two blocks per loop pass, reusing the counter-independent first-round values |
-| Aligned output; one full block left | `chacha20_block_words` | Aligned word stores |
-| Unaligned destination, or a final short block | `chacha20_block` and buffer copy | Byte stores for exactly the requested number of bytes |
+| Request of at least 128 bytes | `chacha20_blocks_cached` | All full blocks: two per loop pass, then an odd last one, reusing the counter-independent first-round values |
+| Request of 64–127 bytes | `chacha20_block_words` | One full block of word stores |
+| A final short block | `chacha20_block` and buffer copy | Words, then single bytes, for exactly the requested number of bytes |
 
-The address alignment and remaining length are public. The branch selecting
-these paths does not depend on key bytes or intermediate state words.
+The word stores are marked `#unaligned` and accept any output address. The
+Cortex-M4 handles them in hardware unless `UNALIGN_TRP` is set. The address and
+the remaining length are public. The branch selecting these paths does not depend on key bytes or intermediate state words.
 
 ## Register allocation
 
@@ -60,8 +61,8 @@ fold the last rotations into feed-forward. The cached path also skips three
 precomputed quarter-rounds per block. The historical instruction counts do
 not describe the new core.
 
-Memory operations use LDR/STR for aligned words and byte loads/stores for the
-buffered interface. Public loops and tests use comparisons and branches. The
+Memory operations use LDR/STR for words and byte loads/stores for the last one
+to three bytes. Public loops and tests use comparisons and branches. The
 implementation does not rely on multiplication or UMAAL/UMLAL intrinsics.
 
 ## Optimization sequence
@@ -80,7 +81,7 @@ implementation does not rely on multiplication or UMAAL/UMLAL intrinsics.
 
 The table above describes the first published implementation. Subsequent
 EXP23 improvements and rejected experiments are recorded in the
-[optimization history](optimization-history.md), as are v1.2.0 and v1.3.0. The standalone block cost
+[optimization history](optimization-history.md), as are the later releases. The standalone block cost
 was initially 3299.56 cycles, 1912.54 cycles in v1.0.0, and 1964.54 cycles in
 EXP23. Streaming uses a different core: the repeated 1,024-byte mean fell from
 24,860.598 to 19,900.606 cycles. No end-to-end ratio against the earlier

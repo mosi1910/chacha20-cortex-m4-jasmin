@@ -1,14 +1,27 @@
 # Verification record
 
-Current EXP46 (v1.3.0) source SHA-256:
+Current EXP47 (v1.3.1) source SHA-256:
 
 ```text
-f339d34484a743d307c2ba4d8c0b19bc2c507be7f4373ec4e8cd75d0cdae046a
+e4e3fd04aaf3fdaf2aceb277ff4ef0e9aeb82873a1ba746912e0c644050ec522
 ```
 
 Native development used Kali, Jasmin 2025.06.3, ARM GCC 13.3, QEMU, OpenOCD and STM32F407G-DISC1. Hosted software checks use the pinned course environment. Physical-board evidence was supplied by the author.
 
-## Current EXP46 results
+## Current EXP47 results
+
+| Property | Result | Evidence |
+| --- | --- | --- |
+| Compilation and plain constant time | Passed | [Compile](evidence/exp47/compile.txt), [CT log](evidence/exp47/check-ct.txt) |
+| Course correctness | Passed in QEMU and on the board | [Reference model](evidence/exp47/test-reference.txt), [QEMU](evidence/exp47/test-qemu.txt), [board](evidence/exp47/test-board.txt) |
+| Differential tests | All 708 passed under QEMU | [OpenSSL comparison](evidence/exp47/test-extended-qemu.txt) |
+| Hardware boundary correctness | 72 of 72 passed in four of six runs, including all three on an idle host, [see note](#failed-cases-in-the-board-boundary-runs) | [All runs and control runs](evidence/exp47/board-boundaries.txt) |
+| Original memory safety | Both entry points passed, 1–256 | [Checker log](evidence/exp47/check-safety.txt) |
+| Extended memory safety | Both entry points passed, 0–1025 | [Checker log](evidence/exp47/check-safety-extended.txt), [report](evidence/exp47/extended-safety/report.json) |
+| Hardware performance | 13,200.53 cycles per aligned 1,024-byte call in two separately flashed 100-call batches | [Benchmark log](evidence/exp47/benchmark.txt) |
+| Other lengths and offsets | 15 lengths at offsets 0 and 1, compared with v1.2.0 and v1.3.0 | [Cycle-counter measurements](evidence/exp47/lengths-and-offsets.txt) |
+
+## Previous EXP46 (v1.3.0) results
 
 | Property | Result | Evidence |
 | --- | --- | --- |
@@ -25,8 +38,8 @@ Native development used Kali, Jasmin 2025.06.3, ARM GCC 13.3, QEMU, OpenOCD and 
 
 The board sends each answer as text over a serial adapter, and the adapter
 sometimes drops characters. To separate this from a wrong keystream, the 72
-cases were run again in three rounds that alternated v1.2.0, v1.3.0 and a later
-development version. For every failed case the received text was compared with the
+cases were run again in three rounds that alternated v1.2.0, v1.3.0 and a draft
+of v1.3.1 ([log](evidence/exp46/board-boundaries.txt)). For every failed case the received text was compared with the
 expected text: it was always the correct keystream with characters missing,
 and the same case passed when asked again. v1.2.0 was affected in the same way.
 The QEMU suite, which has no serial adapter, passes all of these lengths and
@@ -144,6 +157,7 @@ EXP23 full verification passed in [run 48141526351](https://github.com/mosi1910/
 - [EXP23 evidence](evidence/exp23/) covers the optimized source and its boundary tests and A/B/A measurement.
 - [EXP34_P evidence](evidence/exp34p/) covers the v1.2.0 source.
 - [EXP46 evidence](evidence/exp46/) covers the v1.3.0 source.
+- [EXP47 evidence](evidence/exp47/) covers the v1.3.1 source.
 - [Repeated EXP23 results](../benchmarks/exp23/README.md) cover ten further 100-call batches per operation.
 
 Recorded results remain tied to their inputs; documentation cleanup does not create new checker evidence.
