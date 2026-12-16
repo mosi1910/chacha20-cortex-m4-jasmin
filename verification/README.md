@@ -13,9 +13,9 @@ make check-safety-extended
 
 This checks both `crypto_stream_chacha20_ietf` and
 `test_chacha20_encrypt_bytes`. Both passed for 0–1025 with exit status zero
-and an explicit `No Safety Violation` result. The current [EXP23 checker log](../docs/evidence/exp23/check-safety-extended.txt)
-and [source checksum](../docs/evidence/exp23/source.sha256) document the
-optimized source. The historical [v1.0.0 report](../docs/evidence/extended-safety/report.json)
+and an explicit `No Safety Violation` result. The current [EXP47 checker log](../docs/evidence/exp47/check-safety-extended.txt)
+and [source checksum](../docs/evidence/exp47/source.sha256) document the
+v1.3.1 source. The historical [v1.0.0 report](../docs/evidence/extended-safety/report.json)
 and per-entry logs identify the original checked source and configurations. A later source or configuration
 change requires a new run; changing the interval alone is not evidence of safety.
 

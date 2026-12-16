@@ -36,6 +36,10 @@ Native development used Kali, Jasmin 2025.06.3, ARM GCC 13.3, QEMU, OpenOCD and 
 
 ### Failed cases in the board boundary runs
 
+For EXP47, runs 1 and 3 had five failed cases each. They shared the host
+computer with the safety analyses. Run 2 and all three runs on an idle host
+passed completely.
+
 The board sends each answer as text over a serial adapter, and the adapter
 sometimes drops characters. To separate this from a wrong keystream, the 72
 cases were run again in three rounds that alternated v1.2.0, v1.3.0 and a draft
@@ -149,7 +153,7 @@ it is not an extra sample in this ten-run session.
 
 ## Hosted CI and board preparation
 
-EXP23 full verification passed in [run 48141526351](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48141526351) and [post-merge run 48155138101](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48155138101). Full CI covers compilation, plain CT, reference tests, both QEMU suites and both safety ranges. Hardware tests and timings are separate. A successful documentation-only run is not a fresh native checker pass; see [CI behavior](ci.md) and [hardware build notes](hardware-build.md).
+The current source, EXP47 (v1.3.1), passed full verification in [run 49679466838](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/49679466838), and EXP46 (v1.3.0) in [run 49671065801](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/49671065801). EXP23 full verification passed in [run 48141526351](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48141526351) and [post-merge run 48155138101](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48155138101). Full CI covers compilation, plain CT, reference tests, both QEMU suites and both safety ranges. Hardware tests and timings are separate. A successful documentation-only run is not a fresh native checker pass; see [CI behavior](ci.md) and [hardware build notes](hardware-build.md).
 
 ## Historical validation milestones
 

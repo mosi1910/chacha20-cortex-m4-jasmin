@@ -4,6 +4,37 @@
 
 EXP47 (v1.3.1): 13,200.53 cycles per aligned 1,024-byte call, the same in two separately flashed 100-call batches. The same session measured 1,522.53, 1,846.53 and 3,468.53 cycles for 64, 128 and 256 bytes. See the [benchmark log](../docs/evidence/exp47/benchmark.txt) and [other lengths and an unaligned output](../docs/evidence/exp47/lengths-and-offsets.txt).
 
+### Comparison with the previous releases
+
+The course benchmark, aligned output:
+
+| Length | v1.2.0 | v1.3.0 | v1.3.1 | v1.3.1 vs v1.2.0 |
+| ---: | ---: | ---: | ---: | ---: |
+| 64 B | 1,582.52 | 1,536.53 | 1,522.53 | −3.79% |
+| 128 B | 1,978.52 | 1,850.53 | 1,846.53 | −6.67% |
+| 256 B | 3,714.52 | 3,472.53 | 3,468.53 | −6.62% |
+| 1,024 B | 13,981.52 | 13,204.53 | 13,200.53 | −5.59% |
+
+A [separate cycle-counter harness](../docs/evidence/exp47/lengths-and-offsets.txt)
+measured 15 lengths at two output addresses. Its values are about 11 cycles
+below the course benchmark:
+
+| Length | Output address | v1.2.0 | v1.3.0 | v1.3.1 |
+| ---: | --- | ---: | ---: | ---: |
+| 1 B | aligned | 2,093 | 1,989 | **1,520** |
+| 192 B | aligned | 2,833 | 3,260 | **2,711** |
+| 320 B | aligned | 4,569 | 4,882 | **4,333** |
+| 1,023 B | aligned | 15,756 | 15,372 | **14,019** |
+| 1,024 B | aligned | 13,970 | 13,193 | **13,187** |
+| 1,025 B | aligned | 16,066 | 15,077 | **14,604** |
+| 64 B | unaligned | 2,653 | 2,490 | **1,574** |
+| 256 B | unaligned | 10,189 | 9,657 | **3,655** |
+| 1,024 B | unaligned | 40,333 | 38,325 | **13,987** |
+
+v1.3.0 was slower than v1.2.0 for an odd number of full blocks (192 and 320
+bytes) and used a byte-by-byte path for unaligned output. v1.3.1 fixes both and
+is the fastest of the three at every measured length and address.
+
 ## Previous EXP46 result
 
 EXP46 (v1.3.0): 13,204.53 cycles per aligned 1,024-byte call, the same in two separately flashed 100-call batches. The same session measured 1,536.53, 1,850.53 and 3,472.53 cycles for 64, 128 and 256 bytes. See the [benchmark log](../docs/evidence/exp46/benchmark.txt), the [v1.2.0 control](../docs/evidence/exp46/benchmark-exp34p.txt) and [other lengths and an unaligned output](../docs/evidence/exp46/lengths-and-offsets.txt).

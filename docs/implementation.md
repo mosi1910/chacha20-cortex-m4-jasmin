@@ -16,6 +16,23 @@ interface's 32-bit arithmetic; it does not provide counter-exhaustion errors.
 The course `encrypt_bytes` entry point emits keystream rather than XORing a
 message. This naming is retained to preserve the original ABI and tests.
 
+## Optimized stream core
+
+- A cached block core for streams of at least 128 bytes: rows a, b and d
+  of the state stay in registers, row c uses two registers, and the return
+  address is saved on the stack to free the link register.
+- Two blocks per loop pass, with the ten words the loop needs first kept in
+  registers on entry.
+- Loads and stores ordered by their measured cost on this board: grouped loads,
+  and a store directly after loads.
+- Deferred rotations folded into ARM ADD/EOR operands and unrolled double rounds.
+- A 13-word counter-independent cache computed once per stream.
+- Fused feed-forward and word output, with fixed offsets and counter reuse.
+- Word stores that accept any output address, using the unaligned access support
+  of the Cortex-M4. Only a final partial block goes through a buffer.
+
+Key-dependent values are processed using addition, XOR and fixed rotations.
+
 ## Output paths
 
 | Condition | Path | Output |
@@ -79,13 +96,18 @@ implementation does not rely on multiplication or UMAAL/UMLAL intrinsics.
 | 8 | Fuse register initialization and final feed-forward | Redundant transfers through the working array |
 | 9 | Make fixed initialization and buffered accesses explicit | Safety-checker uncertainty about initialization and bounds |
 
-The table above describes the first published implementation. Subsequent
-EXP23 improvements and rejected experiments are recorded in the
-[optimization history](optimization-history.md), as are the later releases. The standalone block cost
-was initially 3299.56 cycles, 1912.54 cycles in v1.0.0, and 1964.54 cycles in
-EXP23. Streaming uses a different core: the repeated 1,024-byte mean fell from
-24,860.598 to 19,900.606 cycles. No end-to-end ratio against the earlier
-unmeasured 3299.56-cycle development version is claimed.
+The table above describes the first published implementation, v1.0.0. The later
+releases changed the streaming path:
+
+| Release | Change | 1,024 bytes (cycles) |
+| --- | --- | ---: |
+| v1.1.0 (EXP23) | Deferred rotations, counter-independent precomputation, fewer stack round trips | 19,900.61 |
+| v1.2.0 (EXP34_P) | New block core with rows a, b and d in registers; grouped loads | 13,981.52 |
+| v1.3.0 (EXP46) | Loads and stores ordered by measured cost; two blocks per loop pass | 13,204.53 |
+| v1.3.1 (EXP47) | Word stores at any output address; faster odd and partial last blocks | 13,200.53 |
+
+Each step and the rejected experiments are in the
+[optimization history](optimization-history.md).
 
 ## Constant-time argument
 

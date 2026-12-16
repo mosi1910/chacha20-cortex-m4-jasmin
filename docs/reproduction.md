@@ -40,6 +40,28 @@ The original correctness runner can print a failure without returning a
 failure status. Inspect its actual PASS/FAIL output in this mode. The normal
 project validation targets use the corrected status handling.
 
+## Run times, checksum and board commands
+
+The first `make setup` may download and build substantial dependencies. For
+EXP47 the two safety ranges took about 36 and 40 minutes, running at the same
+time, on a 4-core, 12 GB VM. `test-reference` checks the course Python model;
+the QEMU targets execute the compiled ARM implementation. The extended suite
+needs the OpenSSL command-line tool as its independent reference.
+
+To verify that the published source matches its recorded checksum:
+
+```bash
+sha256sum -c docs/evidence/exp47/source.sha256
+```
+
+These commands **build and flash** the STM32F407G-DISC1. Connect the board and
+the UART adapter, and adjust the serial port as needed:
+
+```bash
+make PLATFORM=stm32f4discovery SERIAL_PORT=/dev/ttyUSB0 test-board
+make PLATFORM=stm32f4discovery SERIAL_PORT=/dev/ttyUSB0 bench-board
+```
+
 ## Saving fresh evidence
 
 These commands use Bash's pipeline failure handling so `tee` does not conceal

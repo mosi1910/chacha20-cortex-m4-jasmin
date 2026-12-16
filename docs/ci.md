@@ -5,6 +5,7 @@ on pushes to `main`, pull requests targeting `main`, and manual dispatch.
 Full verification passed in recorded runs
 [47560723724](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47560723724)
 and [47579907154](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/47579907154).
+The current source, EXP47 (v1.3.1), passed full verification in [run 49679466838](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/49679466838), and EXP46 (v1.3.0) in [run 49671065801](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/49671065801).
 EXP23 also passed full verification in [run 48141526351](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48141526351) and [post-merge run 48155138101](https://github.com/mosi1910/chacha20-cortex-m4-jasmin/actions/runs/48155138101).
 The live badge reports the workflow's current status, which may represent a
 quick documentation run rather than a new full verification run.
