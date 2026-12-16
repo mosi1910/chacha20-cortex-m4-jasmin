@@ -2,7 +2,7 @@ name: Build verification package
 
 on:
   push:
-    branches: [package/verify-v1.2.0]
+    branches: [package/verify-v1.3.1]
     paths:
       - 'packaging/**'
       - '.github/workflows/package-ghcr.yml'
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: chacha20-package-v1.2.0
+  group: chacha20-package-v1.3.1
   cancel-in-progress: false
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.2.0
+      IMAGE: ghcr.io/mosi1910/chacha20-cortex-m4-jasmin-verify:v1.3.1
     steps:
       - name: Check out recipe and release tags
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -35,17 +35,17 @@ jobs:
         run: |
           set -euo pipefail
           v1=$(git rev-parse 'v1.0.0^{commit}')
-          v2=$(git rev-parse 'v1.2.0^{commit}')
-          test "$v2" = ed3d90ffb16b5c026d580d3a6f44c70994a05d93
+          v2=$(git rev-parse 'v1.3.1^{commit}')
+          test "$v2" = b5b244c12bac0c137beac90608e9c0d84d78a1ac
           mkdir -p "$RUNNER_TEMP/context/release" "$RUNNER_TEMP/context/baseline/src"
           cd "$RUNNER_TEMP/context"
           git -C "$GITHUB_WORKSPACE" archive "$v2" | tar -xf - -C release
           git -C "$GITHUB_WORKSPACE" show "$v1:src/chacha20.jazz" > baseline/src/chacha20.jazz
           printf '%s  %s\n' \
             d46a20458c9bad8b6509d0f8979a578d782199dbddfcd640a13c689623723e84 baseline/src/chacha20.jazz \
-            57a689acca902570ef0fea5fa5a753163a1cf7dd2731da296a4e897e5f8e9a06 release/src/chacha20.jazz \
+            e4e3fd04aaf3fdaf2aceb277ff4ef0e9aeb82873a1ba746912e0c644050ec522 release/src/chacha20.jazz \
             | sha256sum --check
-          printf '{"v1.0.0":"%s","v1.2.0":"%s","package_recipe":"%s"}\n' \
+          printf '{"v1.0.0":"%s","v1.3.1":"%s","package_recipe":"%s"}\n' \
             "$v1" "$v2" "$GITHUB_SHA" > revisions.json
           cp "$GITHUB_WORKSPACE"/packaging/{Dockerfile,entrypoint.sh,bench_emulated.py} .
           printf 'RELEASE_REV=%s\n' "$v2" >> "$GITHUB_ENV"
@@ -56,7 +56,7 @@ jobs:
           docker build --platform linux/amd64 --tag "$IMAGE" \
             --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
             --label org.opencontainers.image.revision="$RELEASE_REV" \
-            --label org.opencontainers.image.version=v1.2.0 \
+            --label org.opencontainers.image.version=v1.3.1 \
             "$RUNNER_TEMP/context"
 
       - name: Run full verification and emulated benchmark offline
@@ -76,7 +76,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: package-verification-v1.2.0
+          name: package-verification-v1.3.1
           path: package-evidence/
           if-no-files-found: warn
           retention-days: 30

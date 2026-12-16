@@ -159,7 +159,7 @@ def main():
         harness = base / "harness"
         harness.mkdir()
         report["measurement_harness_sha256"] = make_harness(harness)
-        for tag, source_root in (("v1.0.0", Path("/opt/baseline")), ("v1.2.0", ROOT)):
+        for tag, source_root in (("v1.0.0", Path("/opt/baseline")), ("v1.3.1", ROOT)):
             build = base / tag
             subprocess.run(
                 ["make", "-C", str(harness), "all", "PLATFORM=qemu",
@@ -179,15 +179,15 @@ def main():
             }
 
     before = report["runs"]["v1.0.0"]["instruction_counts"]
-    after = report["runs"]["v1.2.0"]["instruction_counts"]
+    after = report["runs"]["v1.3.1"]["instruction_counts"]
     report["comparison"] = [
-        {"bytes": n, "output_offset_mod_4": a, "v1.0.0": b, "v1.2.0": c,
+        {"bytes": n, "output_offset_mod_4": a, "v1.0.0": b, "v1.3.1": c,
          "delta_instructions": c - b}
         for (n, a), b, c in zip(POINTS, before, after)
     ]
     for row in report["comparison"]:
         print(f'{row["bytes"]:4} B offset={row["output_offset_mod_4"]}: '
-              f'{row["v1.0.0"]} -> {row["v1.2.0"]} guest instructions')
+              f'{row["v1.0.0"]} -> {row["v1.3.1"]} guest instructions')
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2) + "\n")
     print(f"PASS: reference checks and repeatable instruction counts: {report_path}")
